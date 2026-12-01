@@ -574,3 +574,22 @@ td {
     }
 
 }
+/* Authentication */
+
+.logout-form {
+    margin-top: 15px;
+}
+
+.logout-button {
+    color: #e9b8b8;
+}
+
+.logout-button:hover {
+    background: rgba(220, 70, 70, 0.12);
+    color: #ffffff;
+}
+
+.settings-row strong {
+    overflow-wrap: anywhere;
+    text-align: right;
+}

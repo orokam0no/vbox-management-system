@@ -78,6 +78,25 @@
 
         </nav>
 
+        <form action="{{ url_for('logout') }}"
+              method="POST"
+              class="logout-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="nav-link logout-button">
+
+                <i class="bi bi-box-arrow-right"></i>
+
+                <span>Logout</span>
+
+            </button>
+
+        </form>
+
         <div class="sidebar-footer">
             <span class="workspace-dot"></span>
             Demo Workspace
@@ -98,7 +117,9 @@
                         aria-label="Toggle navigation"
                         aria-controls="sidebar"
                         aria-expanded="false">
+
                     <i class="bi bi-list"></i>
+
                 </button>
 
                 <div class="breadcrumb">
@@ -117,8 +138,8 @@
                 </div>
 
                 <div class="profile-info">
-                    <strong>Administrator</strong>
-                    <span>Demo account</span>
+                    <strong>{{ user.name }}</strong>
+                    <span>{{ user.role }}</span>
                 </div>
 
             </div>
@@ -210,8 +231,11 @@
 
                         <button class="secondary-button"
                                 data-target="machines">
+
                             View all
+
                             <i class="bi bi-arrow-right"></i>
+
                         </button>
 
                     </div>
@@ -234,12 +258,16 @@
                                 <td colspan="4">
 
                                     <div class="empty-state">
+
                                         <i class="bi bi-hdd-stack"></i>
+
                                         <h4>No machines available</h4>
+
                                         <p>
                                             Machine data will appear
                                             after database integration.
                                         </p>
+
                                     </div>
 
                                 </td>
@@ -255,10 +283,12 @@
                 <section class="panel">
 
                     <div class="panel-header">
+
                         <div>
                             <h3>Recent Activity</h3>
                             <p>Latest system updates</p>
                         </div>
+
                     </div>
 
                     <div class="activity-item">
@@ -281,19 +311,25 @@
             <section class="page" id="machines">
 
                 <div class="page-heading">
+
                     <div>
                         <h2>Vending Machines</h2>
                         <p>Manage your vending machine network.</p>
                     </div>
+
                 </div>
 
                 <div class="panel empty-state">
+
                     <i class="bi bi-hdd-stack"></i>
+
                     <h4>Machine Management</h4>
+
                     <p>
                         Machine registration and monitoring
                         will be available in a future update.
                     </p>
+
                 </div>
 
             </section>
@@ -301,16 +337,22 @@
             <section class="page" id="inventory">
 
                 <div class="page-heading">
+
                     <div>
                         <h2>Inventory</h2>
                         <p>Track products and stock levels.</p>
                     </div>
+
                 </div>
 
                 <div class="panel empty-state">
+
                     <i class="bi bi-box-seam"></i>
+
                     <h4>Inventory Management</h4>
+
                     <p>Inventory data is not connected yet.</p>
+
                 </div>
 
             </section>
@@ -318,16 +360,22 @@
             <section class="page" id="analytics">
 
                 <div class="page-heading">
+
                     <div>
                         <h2>Analytics</h2>
                         <p>Monitor sales and revenue performance.</p>
                     </div>
+
                 </div>
 
                 <div class="panel empty-state">
+
                     <i class="bi bi-bar-chart"></i>
+
                     <h4>Sales Analytics</h4>
+
                     <p>Sales reports will be available soon.</p>
+
                 </div>
 
             </section>
@@ -335,19 +383,25 @@
             <section class="page" id="maintenance">
 
                 <div class="page-heading">
+
                     <div>
                         <h2>Maintenance</h2>
                         <p>Manage technical service requests.</p>
                     </div>
+
                 </div>
 
                 <div class="panel empty-state">
+
                     <i class="bi bi-tools"></i>
+
                     <h4>Technical Maintenance</h4>
+
                     <p>
                         The maintenance module is under
                         development.
                     </p>
+
                 </div>
 
             </section>
@@ -355,10 +409,12 @@
             <section class="page" id="settings">
 
                 <div class="page-heading">
+
                     <div>
                         <h2>Settings</h2>
                         <p>Manage your workspace preferences.</p>
                     </div>
+
                 </div>
 
                 <div class="panel">
@@ -367,12 +423,17 @@
 
                     <div class="settings-row">
                         <span>Name</span>
-                        <strong>Administrator</strong>
+                        <strong>{{ user.name }}</strong>
+                    </div>
+
+                    <div class="settings-row">
+                        <span>Email</span>
+                        <strong>{{ user.email }}</strong>
                     </div>
 
                     <div class="settings-row">
                         <span>Role</span>
-                        <strong>Demo Administrator</strong>
+                        <strong>{{ user.role }}</strong>
                     </div>
 
                     <div class="settings-row">
@@ -382,7 +443,7 @@
 
                     <div class="settings-row">
                         <span>Version</span>
-                        <strong>0.2</strong>
+                        <strong>0.3</strong>
                     </div>
 
                 </div>
@@ -390,10 +451,13 @@
             </section>
 
             <footer class="footer">
+
                 <span>
                     &copy; 2026 VBox Management System
                 </span>
-                <span>Version 0.2</span>
+
+                <span>Version 0.3</span>
+
             </footer>
 
         </div>
@@ -406,4 +470,4 @@
 </script>
 
 </body>
-</html>чч
+</html>
