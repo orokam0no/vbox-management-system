@@ -50,38 +50,51 @@ Open http://127.0.0.1:5000 in your browser.
 
 ## Project Status
 
-Version 0.3 - User authentication.
+Version 0.4 - SQLite database integration.
 
 ### Completed
 
-- Initial Flask project structure
-- Responsive dashboard layout
+- Flask project initialization
+- Responsive management interface
 - Sidebar navigation
-- Statistics cards
 - Mobile navigation
-- Login page
-- Server-side authentication
-- Password hash verification
-- Flask session management
-- CSRF protection for authentication forms
+- User authentication
+- Password hashing
+- Session management
+- CSRF protection
 - Protected dashboard access
 - Logout functionality
-- Dynamic account information
+- SQLite database integration
+- Relational database schema
+- Database-based authentication
+- Automatic database initialization
+
+### Database Structure
+
+The SQLite database contains six tables:
+
+- users
+- machines
+- products
+- inventory
+- sales
+- maintenance
+
+The database is automatically initialized
+when the application starts.
+
+User passwords are stored as password hashes.
 
 ### Next Steps
 
-- SQLite database integration
 - Dashboard statistics
 - Vending machine management
 - Inventory tracking
 - Sales analytics
 - Maintenance requests
 
-### Demo Authentication
+### Project Environment
 
-The current version uses a local demo account.
-User database integration is planned for the
-next development stage.
-
-This authentication system is intended for
-local educational demonstration.es.
+This project is a local educational prototype.
+It is not connected to production vending
+machines or real company databases.tration.es.

@@ -11,10 +11,14 @@ from flask import (
     abort
 )
 
-from werkzeug.security import (
-    generate_password_hash,
-    check_password_hash
+from werkzeug.security import check_password_hash
+
+from database import (
+    init_app,
+    find_user_by_email,
+    find_user_by_id
 )
+
 
 app = Flask(__name__)
 
@@ -27,17 +31,16 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax"
 )
 
-DEMO_USER = {
-    "name": "Administrator",
-    "email": "demo@vbox.local",
-    "password": generate_password_hash(
-        os.environ.get("VBOX_DEMO_PASSWORD", "VBox2026")
-    ),
-    "role": "Administrator"
-}
 
+# Initialize SQLite database
+
+init_app(app)
+
+
+# CSRF protection
 
 def csrf_token():
+
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(32)
 
@@ -48,32 +51,52 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 
 def validate_csrf():
+
     expected = session.get("csrf_token", "")
     received = request.form.get("csrf_token", "")
 
     if not expected or not secrets.compare_digest(
-        expected, received
+            expected,
+            received
     ):
         abort(400)
 
 
+# Dashboard
+
 @app.route("/")
 def home():
 
-    if "user" not in session:
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return redirect(url_for("login"))
+
+    user = find_user_by_id(user_id)
+
+    if user is None:
+        session.clear()
         return redirect(url_for("login"))
 
     return render_template(
         "index.html",
-        user=session["user"]
+        user=user
     )
 
+
+# Login
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
-    if "user" in session:
-        return redirect(url_for("home"))
+    user_id = session.get("user_id")
+
+    if user_id is not None:
+
+        if find_user_by_id(user_id) is not None:
+            return redirect(url_for("home"))
+
+        session.clear()
 
     error = None
     email = ""
@@ -90,23 +113,16 @@ def login():
             "password", ""
         )
 
-        valid_password = check_password_hash(
-            DEMO_USER["password"],
-            password
-        )
+        user = find_user_by_email(email)
 
-        if (
-            email == DEMO_USER["email"]
-            and valid_password
+        if user is not None and check_password_hash(
+                user["password_hash"],
+                password
         ):
 
             session.clear()
 
-            session["user"] = {
-                "name": DEMO_USER["name"],
-                "email": DEMO_USER["email"],
-                "role": DEMO_USER["role"]
-            }
+            session["user_id"] = user["id"]
 
             return redirect(url_for("home"))
 
@@ -119,6 +135,8 @@ def login():
     )
 
 
+# Logout
+
 @app.route("/logout", methods=["POST"])
 def logout():
 
@@ -129,7 +147,10 @@ def logout():
     return redirect(url_for("login"))
 
 
+# Start server
+
 if __name__ == "__main__":
+
     app.run(
         host="127.0.0.1",
         port=5000
