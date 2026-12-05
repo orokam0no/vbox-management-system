@@ -16,7 +16,10 @@ from werkzeug.security import check_password_hash
 from database import (
     init_app,
     find_user_by_email,
-    find_user_by_id
+    find_user_by_id,
+    get_dashboard_stats,
+    get_dashboard_machines,
+    get_recent_activity
 )
 
 
@@ -35,6 +38,17 @@ app.config.update(
 # Initialize SQLite database
 
 init_app(app)
+
+
+# Currency formatting
+
+@app.template_filter("currency")
+def currency(value):
+
+    if value is None:
+        value = 0
+
+    return f"₸ {float(value):,.0f}".replace(",", " ")
 
 
 # CSRF protection
@@ -78,9 +92,18 @@ def home():
         session.clear()
         return redirect(url_for("login"))
 
+    stats = get_dashboard_stats()
+
+    machines = get_dashboard_machines()
+
+    activities = get_recent_activity()
+
     return render_template(
         "index.html",
-        user=user
+        user=user,
+        stats=stats,
+        machines=machines,
+        activities=activities
     )
 
 

@@ -2,6 +2,7 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -17,6 +18,7 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+
 </head>
 
 <body>
@@ -38,32 +40,42 @@
 
             <button class="nav-link active"
                     data-page="dashboard">
+
                 <i class="bi bi-grid"></i>
                 <span>Dashboard</span>
+
             </button>
 
             <button class="nav-link"
                     data-page="machines">
+
                 <i class="bi bi-hdd-stack"></i>
                 <span>Vending Machines</span>
+
             </button>
 
             <button class="nav-link"
                     data-page="inventory">
+
                 <i class="bi bi-box-seam"></i>
                 <span>Inventory</span>
+
             </button>
 
             <button class="nav-link"
                     data-page="analytics">
+
                 <i class="bi bi-bar-chart"></i>
                 <span>Analytics</span>
+
             </button>
 
             <button class="nav-link"
                     data-page="maintenance">
+
                 <i class="bi bi-tools"></i>
                 <span>Maintenance</span>
+
             </button>
 
             <div class="navigation-label">
@@ -72,8 +84,10 @@
 
             <button class="nav-link"
                     data-page="settings">
+
                 <i class="bi bi-gear"></i>
                 <span>Settings</span>
+
             </button>
 
         </nav>
@@ -90,7 +104,6 @@
                     class="nav-link logout-button">
 
                 <i class="bi bi-box-arrow-right"></i>
-
                 <span>Logout</span>
 
             </button>
@@ -98,8 +111,11 @@
         </form>
 
         <div class="sidebar-footer">
+
             <span class="workspace-dot"></span>
+
             Demo Workspace
+
         </div>
 
     </aside>
@@ -123,10 +139,13 @@
                 </button>
 
                 <div class="breadcrumb">
+
                     Workspace /
+
                     <span id="breadcrumbPage">
                         Dashboard
                     </span>
+
                 </div>
 
             </div>
@@ -134,12 +153,17 @@
             <div class="profile">
 
                 <div class="avatar">
+
                     <i class="bi bi-person"></i>
+
                 </div>
 
                 <div class="profile-info">
+
                     <strong>{{ user.name }}</strong>
+
                     <span>{{ user.role }}</span>
+
                 </div>
 
             </div>
@@ -148,36 +172,63 @@
 
         <div class="content">
 
+            <!-- Dashboard -->
+
             <section class="page active"
                      id="dashboard">
 
                 <div class="page-heading">
 
                     <div>
+
                         <h2>Dashboard</h2>
+
                         <p>
                             Overview of your vending
                             machine network.
                         </p>
+
                     </div>
 
                     <div class="date-label">
+
                         <i class="bi bi-calendar3"></i>
+
                         <span id="currentDate"></span>
+
                     </div>
 
                 </div>
+
+                <div class="dashboard-notice">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                        Demo workspace — all displayed
+                        operational data is simulated.
+                    </span>
+
+                </div>
+
+                <!-- Statistics -->
 
                 <div class="stats-grid">
 
                     <article class="stat-card">
 
                         <div class="stat-icon green">
+
                             <i class="bi bi-hdd-stack"></i>
+
                         </div>
 
                         <p>Total Machines</p>
-                        <h3>—</h3>
+
+                        <h3>
+                            {{ stats.total_machines }}
+                        </h3>
+
                         <span>Registered devices</span>
 
                     </article>
@@ -185,11 +236,17 @@
                     <article class="stat-card">
 
                         <div class="stat-icon blue">
+
                             <i class="bi bi-activity"></i>
+
                         </div>
 
                         <p>Online Machines</p>
-                        <h3>—</h3>
+
+                        <h3>
+                            {{ stats.online_machines }}
+                        </h3>
+
                         <span>Active devices</span>
 
                     </article>
@@ -197,36 +254,55 @@
                     <article class="stat-card">
 
                         <div class="stat-icon purple">
+
                             <i class="bi bi-wallet2"></i>
+
                         </div>
 
                         <p>Total Revenue</p>
-                        <h3>—</h3>
-                        <span>Sales performance</span>
+
+                        <h3>
+                            {{ stats.total_revenue | currency }}
+                        </h3>
+
+                        <span>All recorded sales</span>
 
                     </article>
 
                     <article class="stat-card">
 
                         <div class="stat-icon orange">
+
                             <i class="bi bi-tools"></i>
+
                         </div>
 
                         <p>Maintenance</p>
-                        <h3>—</h3>
-                        <span>Service requests</span>
+
+                        <h3>
+                            {{ stats.maintenance_count }}
+                        </h3>
+
+                        <span>Open service requests</span>
 
                     </article>
 
                 </div>
+
+                <!-- Machine overview -->
 
                 <section class="panel">
 
                     <div class="panel-header">
 
                         <div>
+
                             <h3>Vending Machines</h3>
-                            <p>Monitor your registered devices</p>
+
+                            <p>
+                                Monitor your registered devices
+                            </p>
+
                         </div>
 
                         <button class="secondary-button"
@@ -245,16 +321,103 @@
                         <table>
 
                             <thead>
+
                             <tr>
+
                                 <th>Machine ID</th>
+
                                 <th>Location</th>
+
                                 <th>Status</th>
+
                                 <th>Stock Level</th>
+
                             </tr>
+
                             </thead>
 
                             <tbody>
+
+                            {% for machine in machines %}
+
                             <tr>
+
+                                <td>
+
+                                    <div class="machine-cell">
+
+                                        <div class="machine-icon">
+
+                                            <i class="bi bi-hdd-stack"></i>
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                {{ machine.machine_code }}
+                                            </strong>
+
+                                            <span>
+                                                {{ machine.name }}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    {{ machine.location }}
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge
+                                        {{ machine.status | lower }}">
+
+                                        <span class="status-dot"></span>
+
+                                        {{ machine.status }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="stock-cell">
+
+                                        <div class="stock-track">
+
+                                            <div class="stock-fill
+                                                {% if machine.stock_level <= 30 %}
+                                                    stock-low
+                                                {% elif machine.stock_level <= 50 %}
+                                                    stock-medium
+                                                {% endif %}"
+
+                                                 style="width: {{ machine.stock_level }}%;">
+
+                                            </div>
+
+                                        </div>
+
+                                        <span>
+                                            {{ machine.stock_level }}%
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
                                 <td colspan="4">
 
                                     <div class="empty-state">
@@ -264,14 +427,17 @@
                                         <h4>No machines available</h4>
 
                                         <p>
-                                            Machine data will appear
-                                            after database integration.
+                                            No machines have been registered.
                                         </p>
 
                                     </div>
 
                                 </td>
+
                             </tr>
+
+                            {% endfor %}
+
                             </tbody>
 
                         </table>
@@ -280,41 +446,96 @@
 
                 </section>
 
+                <!-- Recent activity -->
+
                 <section class="panel">
 
                     <div class="panel-header">
 
                         <div>
+
                             <h3>Recent Activity</h3>
+
                             <p>Latest system updates</p>
+
                         </div>
 
                     </div>
 
-                    <div class="activity-item">
+                    {% for activity in activities %}
+
+                    <div class="activity-item dashboard-activity">
+
+                        {% if activity.activity_type == "sale" %}
 
                         <div class="stat-icon green">
-                            <i class="bi bi-check-circle"></i>
+
+                            <i class="bi bi-cart-check"></i>
+
                         </div>
 
-                        <div>
-                            <strong>Workspace initialized</strong>
-                            <p>VBox management interface is ready.</p>
+                        {% else %}
+
+                        <div class="stat-icon orange">
+
+                            <i class="bi bi-tools"></i>
+
                         </div>
+
+                        {% endif %}
+
+                        <div class="activity-details">
+
+                            <strong>
+                                {{ activity.title }}
+                            </strong>
+
+                            <p>
+                                {{ activity.description }}
+                            </p>
+
+                        </div>
+
+                        <span class="activity-date">
+
+                            {{ activity.activity_date }} UTC
+
+                        </span>
 
                     </div>
+
+                    {% else %}
+
+                    <div class="empty-state">
+
+                        <i class="bi bi-clock-history"></i>
+
+                        <h4>No recent activity</h4>
+
+                        <p>System updates will appear here.</p>
+
+                    </div>
+
+                    {% endfor %}
 
                 </section>
 
             </section>
+
+            <!-- Vending Machines -->
 
             <section class="page" id="machines">
 
                 <div class="page-heading">
 
                     <div>
+
                         <h2>Vending Machines</h2>
-                        <p>Manage your vending machine network.</p>
+
+                        <p>
+                            Manage your vending machine network.
+                        </p>
+
                     </div>
 
                 </div>
@@ -326,7 +547,7 @@
                     <h4>Machine Management</h4>
 
                     <p>
-                        Machine registration and monitoring
+                        Machine registration and management
                         will be available in a future update.
                     </p>
 
@@ -334,13 +555,18 @@
 
             </section>
 
+            <!-- Inventory -->
+
             <section class="page" id="inventory">
 
                 <div class="page-heading">
 
                     <div>
+
                         <h2>Inventory</h2>
+
                         <p>Track products and stock levels.</p>
+
                     </div>
 
                 </div>
@@ -351,19 +577,28 @@
 
                     <h4>Inventory Management</h4>
 
-                    <p>Inventory data is not connected yet.</p>
+                    <p>
+                        Inventory management is under development.
+                    </p>
 
                 </div>
 
             </section>
+
+            <!-- Analytics -->
 
             <section class="page" id="analytics">
 
                 <div class="page-heading">
 
                     <div>
+
                         <h2>Analytics</h2>
-                        <p>Monitor sales and revenue performance.</p>
+
+                        <p>
+                            Monitor sales and revenue performance.
+                        </p>
+
                     </div>
 
                 </div>
@@ -374,19 +609,28 @@
 
                     <h4>Sales Analytics</h4>
 
-                    <p>Sales reports will be available soon.</p>
+                    <p>
+                        Sales reports will be available soon.
+                    </p>
 
                 </div>
 
             </section>
+
+            <!-- Maintenance -->
 
             <section class="page" id="maintenance">
 
                 <div class="page-heading">
 
                     <div>
+
                         <h2>Maintenance</h2>
-                        <p>Manage technical service requests.</p>
+
+                        <p>
+                            Manage technical service requests.
+                        </p>
+
                     </div>
 
                 </div>
@@ -398,21 +642,27 @@
                     <h4>Technical Maintenance</h4>
 
                     <p>
-                        The maintenance module is under
-                        development.
+                        The maintenance module is under development.
                     </p>
 
                 </div>
 
             </section>
 
+            <!-- Settings -->
+
             <section class="page" id="settings">
 
                 <div class="page-heading">
 
                     <div>
+
                         <h2>Settings</h2>
-                        <p>Manage your workspace preferences.</p>
+
+                        <p>
+                            Manage your workspace preferences.
+                        </p>
+
                     </div>
 
                 </div>
@@ -422,28 +672,57 @@
                     <h3>Account Information</h3>
 
                     <div class="settings-row">
+
                         <span>Name</span>
+
                         <strong>{{ user.name }}</strong>
+
                     </div>
 
                     <div class="settings-row">
+
                         <span>Email</span>
+
                         <strong>{{ user.email }}</strong>
+
                     </div>
 
                     <div class="settings-row">
+
                         <span>Role</span>
+
                         <strong>{{ user.role }}</strong>
+
                     </div>
 
                     <div class="settings-row">
+
                         <span>Workspace</span>
+
                         <strong>VBox</strong>
+
                     </div>
 
                     <div class="settings-row">
+
+                        <span>Database</span>
+
+                        <strong class="database-connected">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Connected
+
+                        </strong>
+
+                    </div>
+
+                    <div class="settings-row">
+
                         <span>Version</span>
-                        <strong>0.4</strong>
+
+                        <strong>0.5</strong>
+
                     </div>
 
                 </div>
@@ -456,7 +735,7 @@
                     &copy; 2026 VBox Management System
                 </span>
 
-                <span>Version 0.4</span>
+                <span>Version 0.5</span>
 
             </footer>
 

@@ -5,6 +5,8 @@ from pathlib import Path
 from flask import g
 from werkzeug.security import generate_password_hash
 
+from seed import seed_demo_data
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -39,14 +41,16 @@ def init_db():
     db = get_db()
 
     with open(
-        SCHEMA_PATH,
-        "r",
-        encoding="utf-8"
+            SCHEMA_PATH,
+            "r",
+            encoding="utf-8"
     ) as schema_file:
 
         db.executescript(schema_file.read())
 
     seed_admin()
+
+    seed_demo_data(db)
 
     db.commit()
 
@@ -89,8 +93,6 @@ def seed_admin():
             )
         )
 
-        db.commit()
-
 
 def find_user_by_email(email):
 
@@ -118,6 +120,136 @@ def find_user_by_id(user_id):
         """,
         (user_id,)
     ).fetchone()
+
+
+# Dashboard statistics
+
+def get_dashboard_stats():
+
+    db = get_db()
+
+    total_machines = db.execute(
+        "SELECT COUNT(*) FROM machines"
+    ).fetchone()[0]
+
+    online_machines = db.execute(
+        """
+        SELECT COUNT(*)
+        FROM machines
+        WHERE status = 'Online'
+        """
+    ).fetchone()[0]
+
+    total_revenue = db.execute(
+        """
+        SELECT COALESCE(SUM(total_amount), 0)
+        FROM sales
+        """
+    ).fetchone()[0]
+
+    maintenance_count = db.execute(
+        """
+        SELECT COUNT(*)
+        FROM maintenance
+        WHERE status != 'Completed'
+        """
+    ).fetchone()[0]
+
+    return {
+        "total_machines": total_machines,
+        "online_machines": online_machines,
+        "total_revenue": total_revenue,
+        "maintenance_count": maintenance_count
+    }
+
+
+# Machine overview
+
+def get_dashboard_machines():
+
+    db = get_db()
+
+    return db.execute(
+        """
+        SELECT
+            m.id,
+            m.machine_code,
+            m.name,
+            m.location,
+            m.status,
+
+            COALESCE(
+                    CAST(
+                            ROUND(
+                                    SUM(i.quantity) * 100.0 /
+                                    NULLIF(SUM(i.capacity), 0)
+                            ) AS INTEGER
+                    ),
+                    0
+            ) AS stock_level
+
+        FROM machines AS m
+
+                 LEFT JOIN inventory AS i
+                           ON m.id = i.machine_id
+
+        GROUP BY
+            m.id,
+            m.machine_code,
+            m.name,
+            m.location,
+            m.status
+
+        ORDER BY m.machine_code
+
+            LIMIT 5
+        """
+    ).fetchall()
+
+
+# Recent activity
+
+def get_recent_activity():
+
+    db = get_db()
+
+    return db.execute(
+        """
+        SELECT
+            'sale' AS activity_type,
+            'Sale recorded' AS title,
+            p.name || ' - ' ||
+            s.quantity || ' units at ' ||
+            m.location AS description,
+            s.sold_at AS activity_date
+
+        FROM sales AS s
+
+                 JOIN products AS p
+                      ON s.product_id = p.id
+
+                 JOIN machines AS m
+                      ON s.machine_id = m.id
+
+        UNION ALL
+
+        SELECT
+            'maintenance' AS activity_type,
+            mt.title AS title,
+            m.location || ' - ' ||
+            mt.status AS description,
+            mt.created_at AS activity_date
+
+        FROM maintenance AS mt
+
+                 JOIN machines AS m
+                      ON mt.machine_id = m.id
+
+        ORDER BY activity_date DESC, activity_type
+
+            LIMIT 5
+        """
+    ).fetchall()
 
 
 def init_app(app):

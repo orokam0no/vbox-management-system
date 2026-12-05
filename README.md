@@ -50,7 +50,7 @@ Open http://127.0.0.1:5000 in your browser.
 
 ## Project Status
 
-Version 0.4 - SQLite database integration.
+Version 0.5 - Dashboard overview.
 
 ### Completed
 
@@ -63,38 +63,49 @@ Version 0.4 - SQLite database integration.
 - Session management
 - CSRF protection
 - Protected dashboard access
-- Logout functionality
 - SQLite database integration
 - Relational database schema
-- Database-based authentication
 - Automatic database initialization
+- Demo data initialization
+- Dynamic dashboard statistics
+- Vending machine overview
+- Machine status indicators
+- Inventory stock level indicators
+- Recent activity feed
+- Database connection status
 
-### Database Structure
+### Dashboard Features
 
-The SQLite database contains six tables:
+The dashboard displays statistics calculated
+directly from the SQLite database:
 
-- users
-- machines
-- products
-- inventory
-- sales
-- maintenance
+- Total vending machines
+- Online vending machines
+- Total sales revenue
+- Open maintenance requests
+- Machine stock levels
+- Recent sales and maintenance activity
 
-The database is automatically initialized
-when the application starts.
+### Demo Data
 
-User passwords are stored as password hashes.
+The database contains simulated vending machines,
+products, inventory records, sales and maintenance
+requests for educational demonstration.
+
+Demo records are initialized when the machine
+table is empty.
 
 ### Next Steps
 
-- Dashboard statistics
 - Vending machine management
 - Inventory tracking
 - Sales analytics
-- Maintenance requests
+- Maintenance request management
+- Testing and documentation
 
 ### Project Environment
 
 This project is a local educational prototype.
+
 It is not connected to production vending
-machines or real company databases.tration.es.
+machines or real company databases.databases.tration.es.

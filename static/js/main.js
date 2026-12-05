@@ -144,6 +144,6 @@ document.addEventListener("DOMContentLoaded", function () {
     showPage("dashboard");
 
     console.log("VBox Management System initialized");
-    console.log("Version: 0.4");
+    console.log("Version: 0.5");
 
 });
