@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -211,7 +212,7 @@
 
                 </div>
 
-                <!-- Statistics -->
+                <!-- Dashboard statistics -->
 
                 <div class="stats-grid">
 
@@ -225,9 +226,7 @@
 
                         <p>Total Machines</p>
 
-                        <h3>
-                            {{ stats.total_machines }}
-                        </h3>
+                        <h3>{{ stats.total_machines }}</h3>
 
                         <span>Registered devices</span>
 
@@ -243,9 +242,7 @@
 
                         <p>Online Machines</p>
 
-                        <h3>
-                            {{ stats.online_machines }}
-                        </h3>
+                        <h3>{{ stats.online_machines }}</h3>
 
                         <span>Active devices</span>
 
@@ -279,9 +276,7 @@
 
                         <p>Maintenance</p>
 
-                        <h3>
-                            {{ stats.maintenance_count }}
-                        </h3>
+                        <h3>{{ stats.maintenance_count }}</h3>
 
                         <span>Open service requests</span>
 
@@ -289,7 +284,7 @@
 
                 </div>
 
-                <!-- Machine overview -->
+                <!-- Dashboard machine overview -->
 
                 <section class="panel">
 
@@ -398,7 +393,7 @@
                                                     stock-medium
                                                 {% endif %}"
 
-                                                 style="width: {{ machine.stock_level }}%;">
+                                                 data-stock="{{ machine.stock_level }}">
 
                                             </div>
 
@@ -522,6 +517,7 @@
 
             </section>
 
+
             <!-- Vending Machines -->
 
             <section class="page" id="machines">
@@ -538,22 +534,596 @@
 
                     </div>
 
+                    {% if user.role == "Administrator" %}
+
+                    <button class="primary-button"
+                            id="addMachineButton"
+                            type="button">
+
+                        <i class="bi bi-plus-lg"></i>
+
+                        Add Machine
+
+                    </button>
+
+                    {% endif %}
+
                 </div>
 
-                <div class="panel empty-state">
+                <!-- Notifications -->
 
-                    <i class="bi bi-hdd-stack"></i>
+                {% with messages = get_flashed_messages(with_categories=true) %}
 
-                    <h4>Machine Management</h4>
+                {% for category, message in messages %}
 
-                    <p>
-                        Machine registration and management
-                        will be available in a future update.
-                    </p>
+                <div class="notification notification-{{ category }}"
+                     role="status">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>{{ message }}</span>
+
+                    <button type="button"
+                            class="notification-close"
+                            aria-label="Close notification">
+
+                        <i class="bi bi-x-lg"></i>
+
+                    </button>
 
                 </div>
+
+                {% endfor %}
+
+                {% endwith %}
+
+                <!-- Machine statistics -->
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon green">
+
+                            <i class="bi bi-hdd-stack"></i>
+
+                        </div>
+
+                        <p>Total Machines</p>
+
+                        <h3>{{ machine_stats.total }}</h3>
+
+                        <span>Registered devices</span>
+
+                    </article>
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon blue">
+
+                            <i class="bi bi-wifi"></i>
+
+                        </div>
+
+                        <p>Online</p>
+
+                        <h3>{{ machine_stats.online }}</h3>
+
+                        <span>Operational devices</span>
+
+                    </article>
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon red">
+
+                            <i class="bi bi-wifi-off"></i>
+
+                        </div>
+
+                        <p>Offline</p>
+
+                        <h3>{{ machine_stats.offline }}</h3>
+
+                        <span>Disconnected devices</span>
+
+                    </article>
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon orange">
+
+                            <i class="bi bi-tools"></i>
+
+                        </div>
+
+                        <p>Maintenance</p>
+
+                        <h3>{{ machine_stats.maintenance }}</h3>
+
+                        <span>Devices under service</span>
+
+                    </article>
+
+                </div>
+
+                <!-- Machine management table -->
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <h3>All Machines</h3>
+
+                            <p>
+                                View and manage registered devices.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Search and filters -->
+
+                    <div class="machine-toolbar">
+
+                        <div class="machine-search">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="search"
+                                   id="machineSearch"
+                                   aria-label="Search machines"
+                                   placeholder="Search machines...">
+
+                        </div>
+
+                        <select id="machineStatusFilter"
+                                class="filter-select"
+                                aria-label="Filter by status">
+
+                            <option value="">
+                                All statuses
+                            </option>
+
+                            <option value="Online">
+                                Online
+                            </option>
+
+                            <option value="Offline">
+                                Offline
+                            </option>
+
+                            <option value="Maintenance">
+                                Maintenance
+                            </option>
+
+                        </select>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="resetMachineFilters">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+
+                            Reset
+
+                        </button>
+
+                    </div>
+
+                    <div class="machine-results">
+
+                        Showing
+
+                        <strong id="machineResultCount">
+                            {{ all_machines | length }}
+                        </strong>
+
+                        machines
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="machine-table">
+
+                            <thead>
+
+                            <tr>
+
+                                <th>Machine ID</th>
+
+                                <th>Location</th>
+
+                                <th>Status</th>
+
+                                <th>Stock Level</th>
+
+                                <th>Actions</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="machineTableBody">
+
+                            {% for machine in all_machines %}
+
+                            <tr class="machine-row"
+
+                                data-code="{{ machine.machine_code }}"
+
+                                data-name="{{ machine.name }}"
+
+                                data-location="{{ machine.location }}"
+
+                                data-status="{{ machine.status }}">
+
+                                <td>
+
+                                    <div class="machine-cell">
+
+                                        <div class="machine-icon">
+
+                                            <i class="bi bi-hdd-stack"></i>
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                {{ machine.machine_code }}
+                                            </strong>
+
+                                            <span>
+                                                {{ machine.name }}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {{ machine.location }}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge
+                                        {{ machine.status | lower }}">
+
+                                        <span class="status-dot"></span>
+
+                                        {{ machine.status }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="stock-cell">
+
+                                        <div class="stock-track">
+
+                                            <div class="stock-fill
+                                                {% if machine.stock_level <= 30 %}
+                                                    stock-low
+                                                {% elif machine.stock_level <= 50 %}
+                                                    stock-medium
+                                                {% endif %}"
+
+                                                 data-stock="{{ machine.stock_level }}">
+
+                                            </div>
+
+                                        </div>
+
+                                        <span>
+
+                                            {{ machine.stock_level }}%
+
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {% if user.role == "Administrator" %}
+
+                                    <div class="machine-actions">
+
+                                        <button type="button"
+
+                                                class="action-button edit-machine"
+
+                                                title="Edit machine"
+
+                                                aria-label="Edit {{ machine.machine_code }}"
+
+                                                data-code="{{ machine.machine_code }}"
+
+                                                data-name="{{ machine.name }}"
+
+                                                data-location="{{ machine.location }}"
+
+                                                data-status="{{ machine.status }}"
+
+                                                data-url="{{ url_for('machine_edit', machine_id=machine.id) }}">
+
+                                            <i class="bi bi-pencil-square"></i>
+
+                                        </button>
+
+                                        <form method="POST"
+
+                                              class="delete-machine-form"
+
+                                              data-code="{{ machine.machine_code }}"
+
+                                              action="{{ url_for('machine_delete', machine_id=machine.id) }}">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+
+                                                    class="action-button delete-button"
+
+                                                    title="Delete machine"
+
+                                                    aria-label="Delete {{ machine.machine_code }}">
+
+                                                <i class="bi bi-trash3"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                    {% else %}
+
+                                    <span>Read only</span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                            <tr id="machineEmptyRow"
+
+                                {% if all_machines %}hidden{% endif %}>
+
+                                <td colspan="5">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-search"></i>
+
+                                        <h4>No machines found</h4>
+
+                                        <p>
+                                            Try changing your search
+                                            or status filter.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- Add and edit machine dialog -->
+
+                {% if user.role == "Administrator" %}
+
+                <dialog class="machine-dialog"
+                        id="machineModal"
+                        aria-labelledby="machineModalTitle">
+
+                    <div class="modal-header">
+
+                        <div>
+
+                            <h3 id="machineModalTitle">
+
+                                Add Machine
+
+                            </h3>
+
+                            <p id="machineModalDescription">
+
+                                Register a new vending machine.
+
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                class="modal-close"
+                                id="closeMachineModal"
+                                aria-label="Close dialog">
+
+                            <i class="bi bi-x-lg"></i>
+
+                        </button>
+
+                    </div>
+
+                    <form id="machineForm"
+
+                          method="POST"
+
+                          action="{{ url_for('machine_add') }}"
+
+                          data-add-url="{{ url_for('machine_add') }}">
+
+                        <input type="hidden"
+
+                               name="csrf_token"
+
+                               value="{{ csrf_token() }}">
+
+                        <div class="modal-body">
+
+                            <div class="form-group">
+
+                                <label for="machineCode">
+
+                                    Machine ID
+
+                                </label>
+
+                                <input type="text"
+
+                                       id="machineCode"
+
+                                       name="machine_code"
+
+                                       placeholder="VB-006"
+
+                                       maxlength="30"
+
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="machineName">
+
+                                    Machine Name
+
+                                </label>
+
+                                <input type="text"
+
+                                       id="machineName"
+
+                                       name="name"
+
+                                       placeholder="VBox Machine 06"
+
+                                       maxlength="100"
+
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="machineLocation">
+
+                                    Location
+
+                                </label>
+
+                                <input type="text"
+
+                                       id="machineLocation"
+
+                                       name="location"
+
+                                       placeholder="Enter machine location"
+
+                                       maxlength="150"
+
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="machineStatus">
+
+                                    Status
+
+                                </label>
+
+                                <select id="machineStatus"
+                                        name="status"
+                                        required>
+
+                                    <option value="Online">
+
+                                        Online
+
+                                    </option>
+
+                                    <option value="Offline">
+
+                                        Offline
+
+                                    </option>
+
+                                    <option value="Maintenance">
+
+                                        Maintenance
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+
+                                    class="secondary-button"
+
+                                    id="cancelMachineModal">
+
+                                Cancel
+
+                            </button>
+
+                            <button type="submit"
+
+                                    class="primary-button"
+
+                                    id="saveMachineButton">
+
+                                <i class="bi bi-check-lg"></i>
+
+                                Save Machine
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+                {% endif %}
 
             </section>
+
 
             <!-- Inventory -->
 
@@ -565,7 +1135,9 @@
 
                         <h2>Inventory</h2>
 
-                        <p>Track products and stock levels.</p>
+                        <p>
+                            Track products and stock levels.
+                        </p>
 
                     </div>
 
@@ -584,6 +1156,7 @@
                 </div>
 
             </section>
+
 
             <!-- Analytics -->
 
@@ -617,6 +1190,7 @@
 
             </section>
 
+
             <!-- Maintenance -->
 
             <section class="page" id="maintenance">
@@ -648,6 +1222,7 @@
                 </div>
 
             </section>
+
 
             <!-- Settings -->
 
@@ -721,7 +1296,7 @@
 
                         <span>Version</span>
 
-                        <strong>0.5</strong>
+                        <strong>0.6</strong>
 
                     </div>
 
@@ -729,13 +1304,18 @@
 
             </section>
 
+
+            <!-- Footer -->
+
             <footer class="footer">
 
                 <span>
+
                     &copy; 2026 VBox Management System
+
                 </span>
 
-                <span>Version 0.5</span>
+                <span>Version 0.6</span>
 
             </footer>
 

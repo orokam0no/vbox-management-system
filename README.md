@@ -48,64 +48,29 @@ Run the application:
 
 Open http://127.0.0.1:5000 in your browser.
 
-## Project Status
+## Project Status 
+## Version 0.6 - Vending Machine Management
 
-Version 0.5 - Dashboard overview.
+### Implemented Features
 
-### Completed
-
-- Flask project initialization
-- Responsive management interface
-- Sidebar navigation
-- Mobile navigation
-- User authentication
-- Password hashing
-- Session management
-- CSRF protection
-- Protected dashboard access
-- SQLite database integration
-- Relational database schema
-- Automatic database initialization
-- Demo data initialization
-- Dynamic dashboard statistics
-- Vending machine overview
-- Machine status indicators
-- Inventory stock level indicators
-- Recent activity feed
-- Database connection status
-
-### Dashboard Features
-
-The dashboard displays statistics calculated
-directly from the SQLite database:
-
-- Total vending machines
-- Online vending machines
-- Total sales revenue
-- Open maintenance requests
-- Machine stock levels
-- Recent sales and maintenance activity
-
-### Demo Data
-
-The database contains simulated vending machines,
-products, inventory records, sales and maintenance
-requests for educational demonstration.
-
-Demo records are initialized when the machine
-table is empty.
+- Vending machine registration
+- Machine information editing
+- Machine deletion with confirmation
+- Machine search by ID, name and location
+- Machine status filtering
+- Dynamic machine statistics
+- SQLite CRUD operations
+- Server-side form validation
+- Administrator access control
+- CSRF protection for machine operations
+- Responsive machine management interface
+- Success and error notifications
 
 ### Next Steps
 
-- Vending machine management
 - Inventory tracking
+- Product management
 - Sales analytics
 - Maintenance request management
-- Testing and documentation
 
-### Project Environment
-
-This project is a local educational prototype.
-
-It is not connected to production vending
-machines or real company databases.databases.tration.es.
+All operational data is simulated for educational purposes.

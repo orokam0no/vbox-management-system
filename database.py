@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 
@@ -15,6 +16,8 @@ DATABASE_PATH = BASE_DIR / "vbox.db"
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
 
+# Database connection
+
 def get_db():
 
     if "db" not in g:
@@ -28,13 +31,18 @@ def get_db():
     return g.db
 
 
+# Close database connection
+
 def close_db(error=None):
 
     db = g.pop("db", None)
 
     if db is not None:
+
         db.close()
 
+
+# Initialize database
 
 def init_db():
 
@@ -54,6 +62,8 @@ def init_db():
 
     db.commit()
 
+
+# Create demo administrator
 
 def seed_admin():
 
@@ -94,6 +104,8 @@ def seed_admin():
         )
 
 
+# Find user by email
+
 def find_user_by_email(email):
 
     db = get_db()
@@ -108,14 +120,22 @@ def find_user_by_email(email):
     ).fetchone()
 
 
+# Find user by ID
+
 def find_user_by_id(user_id):
 
     db = get_db()
 
     return db.execute(
         """
-        SELECT id, name, email, role
+        SELECT
+            id,
+            name,
+            email,
+            role
+
         FROM users
+
         WHERE id = ?
         """,
         (user_id,)
@@ -129,20 +149,29 @@ def get_dashboard_stats():
     db = get_db()
 
     total_machines = db.execute(
-        "SELECT COUNT(*) FROM machines"
+        """
+        SELECT COUNT(*)
+        FROM machines
+        """
     ).fetchone()[0]
 
     online_machines = db.execute(
         """
         SELECT COUNT(*)
+
         FROM machines
+
         WHERE status = 'Online'
         """
     ).fetchone()[0]
 
     total_revenue = db.execute(
         """
-        SELECT COALESCE(SUM(total_amount), 0)
+        SELECT COALESCE(
+                       SUM(total_amount),
+                       0
+               )
+
         FROM sales
         """
     ).fetchone()[0]
@@ -150,20 +179,27 @@ def get_dashboard_stats():
     maintenance_count = db.execute(
         """
         SELECT COUNT(*)
+
         FROM maintenance
+
         WHERE status != 'Completed'
         """
     ).fetchone()[0]
 
     return {
+
         "total_machines": total_machines,
+
         "online_machines": online_machines,
+
         "total_revenue": total_revenue,
+
         "maintenance_count": maintenance_count
+
     }
 
 
-# Machine overview
+# Dashboard machine overview
 
 def get_dashboard_machines():
 
@@ -172,10 +208,15 @@ def get_dashboard_machines():
     return db.execute(
         """
         SELECT
+
             m.id,
+
             m.machine_code,
+
             m.name,
+
             m.location,
+
             m.status,
 
             COALESCE(
@@ -194,10 +235,15 @@ def get_dashboard_machines():
                            ON m.id = i.machine_id
 
         GROUP BY
+
             m.id,
+
             m.machine_code,
+
             m.name,
+
             m.location,
+
             m.status
 
         ORDER BY m.machine_code
@@ -207,7 +253,7 @@ def get_dashboard_machines():
     ).fetchall()
 
 
-# Recent activity
+# Recent dashboard activity
 
 def get_recent_activity():
 
@@ -216,11 +262,15 @@ def get_recent_activity():
     return db.execute(
         """
         SELECT
+
             'sale' AS activity_type,
+
             'Sale recorded' AS title,
+
             p.name || ' - ' ||
             s.quantity || ' units at ' ||
             m.location AS description,
+
             s.sold_at AS activity_date
 
         FROM sales AS s
@@ -234,10 +284,14 @@ def get_recent_activity():
         UNION ALL
 
         SELECT
+
             'maintenance' AS activity_type,
+
             mt.title AS title,
+
             m.location || ' - ' ||
             mt.status AS description,
+
             mt.created_at AS activity_date
 
         FROM maintenance AS mt
@@ -252,7 +306,185 @@ def get_recent_activity():
     ).fetchall()
 
 
+# Get all vending machines
+
+def get_all_machines():
+
+    db = get_db()
+
+    return db.execute(
+        """
+        SELECT
+
+            m.id,
+
+            m.machine_code,
+
+            m.name,
+
+            m.location,
+
+            m.status,
+
+            m.created_at,
+
+            COALESCE(
+                    CAST(
+                            ROUND(
+                                    SUM(i.quantity) * 100.0 /
+                                    NULLIF(SUM(i.capacity), 0)
+                            ) AS INTEGER
+                    ),
+                    0
+            ) AS stock_level
+
+        FROM machines AS m
+
+                 LEFT JOIN inventory AS i
+                           ON m.id = i.machine_id
+
+        GROUP BY
+
+            m.id,
+
+            m.machine_code,
+
+            m.name,
+
+            m.location,
+
+            m.status,
+
+            m.created_at
+
+        ORDER BY m.machine_code
+        """
+    ).fetchall()
+
+
+# Get machine by ID
+
+def get_machine_by_id(machine_id):
+
+    db = get_db()
+
+    return db.execute(
+        """
+        SELECT *
+
+        FROM machines
+
+        WHERE id = ?
+        """,
+        (machine_id,)
+    ).fetchone()
+
+
+# Create vending machine
+
+def create_machine(
+        machine_code,
+        name,
+        location,
+        status
+):
+
+    db = get_db()
+
+    with db:
+
+        db.execute(
+            """
+            INSERT INTO machines (
+
+                machine_code,
+
+                name,
+
+                location,
+
+                status
+
+            )
+
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                machine_code,
+                name,
+                location,
+                status
+            )
+        )
+
+
+# Update vending machine
+
+def update_machine(
+        machine_id,
+        machine_code,
+        name,
+        location,
+        status
+):
+
+    db = get_db()
+
+    with db:
+
+        db.execute(
+            """
+            UPDATE machines
+
+            SET
+
+                machine_code = ?,
+
+                name = ?,
+
+                location = ?,
+
+                status = ?
+
+            WHERE id = ?
+            """,
+            (
+                machine_code,
+                name,
+                location,
+                status,
+                machine_id
+            )
+        )
+
+
+# Delete vending machine
+
+def delete_machine(machine_id):
+
+    db = get_db()
+
+    with db:
+
+        db.execute(
+            """
+            DELETE FROM machines
+
+            WHERE id = ?
+            """,
+            (machine_id,)
+        )
+
+
+# Initialize Flask database integration
+
 def init_app(app):
+
+    app.teardown_appcontext(close_db)
+
+    with app.app_context():
+
+        init_db()
 
     app.teardown_appcontext(close_db)
 
