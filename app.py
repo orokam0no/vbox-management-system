@@ -28,7 +28,10 @@ from database import (
     get_machine_by_id,
     create_machine,
     update_machine,
-    delete_machine
+    delete_machine,
+    get_inventory,
+    get_inventory_stats,
+    update_inventory
 )
 
 
@@ -43,8 +46,6 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax"
 )
 
-
-# Initialize SQLite database
 
 init_app(app)
 
@@ -135,11 +136,8 @@ def home():
     user = find_user_by_id(session["user_id"])
 
     stats = get_dashboard_stats()
-
     machines = get_dashboard_machines()
-
     activities = get_recent_activity()
-
     all_machines = get_all_machines()
 
     machine_stats = {
@@ -168,7 +166,9 @@ def home():
         machines=machines,
         activities=activities,
         all_machines=all_machines,
-        machine_stats=machine_stats
+        machine_stats=machine_stats,
+        inventory=get_inventory(),
+        inventory_stats=get_inventory_stats()
     )
 
 
@@ -328,6 +328,50 @@ def machine_delete(machine_id):
 
     return redirect(
         url_for("home", page="machines")
+    )
+
+
+# Inventory management
+
+@app.route(
+    "/inventory/<int:machine_id>/<int:product_id>/update",
+    methods=["POST"]
+)
+@admin_required
+def inventory_update(machine_id, product_id):
+
+    validate_csrf()
+
+    try:
+
+        quantity = int(
+            request.form.get("quantity", "")
+        )
+
+        update_inventory(
+            machine_id,
+            product_id,
+            quantity
+        )
+
+        flash(
+            "Inventory updated successfully.",
+            "success"
+        )
+
+    except ValueError as error:
+
+        flash(str(error), "error")
+
+    except sqlite3.IntegrityError:
+
+        flash(
+            "Unable to update inventory.",
+            "error"
+        )
+
+    return redirect(
+        url_for("home", page="inventory")
     )
 
 

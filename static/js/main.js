@@ -515,6 +515,238 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 
+    // Inventory search and filtering
+
+    const inventorySearch =
+        document.getElementById("inventorySearch");
+
+    const inventoryMachineFilter =
+        document.getElementById("inventoryMachineFilter");
+
+    const inventoryStatusFilter =
+        document.getElementById("inventoryStatusFilter");
+
+    const resetInventoryFilters =
+        document.getElementById("resetInventoryFilters");
+
+    const inventoryRows =
+        document.querySelectorAll(".inventory-row");
+
+    const inventoryResultCount =
+        document.getElementById("inventoryResultCount");
+
+    const inventoryEmptyRow =
+        document.getElementById("inventoryEmptyRow");
+
+
+    function filterInventory() {
+
+        const searchValue =
+            inventorySearch.value.trim().toLowerCase();
+
+        const selectedMachine =
+            inventoryMachineFilter.value;
+
+        const selectedStatus =
+            inventoryStatusFilter.value;
+
+        let visibleCount = 0;
+
+        inventoryRows.forEach(function (row) {
+
+            const searchableText = [
+
+                row.dataset.name,
+
+                row.dataset.code
+
+            ].join(" ").toLowerCase();
+
+            const matchesSearch =
+                searchableText.includes(searchValue);
+
+            const matchesMachine =
+                selectedMachine === "" ||
+                row.dataset.machine === selectedMachine;
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                row.dataset.status === selectedStatus;
+
+            const visible =
+                matchesSearch &&
+                matchesMachine &&
+                matchesStatus;
+
+            row.hidden = !visible;
+
+            if (visible) {
+
+                visibleCount++;
+
+            }
+
+        });
+
+        inventoryResultCount.textContent =
+            visibleCount;
+
+        inventoryEmptyRow.hidden =
+            visibleCount !== 0;
+
+    }
+
+
+    if (
+        inventorySearch &&
+        inventoryMachineFilter &&
+        inventoryStatusFilter
+    ) {
+
+        inventorySearch.addEventListener(
+            "input",
+            filterInventory
+        );
+
+        inventoryMachineFilter.addEventListener(
+            "change",
+            filterInventory
+        );
+
+        inventoryStatusFilter.addEventListener(
+            "change",
+            filterInventory
+        );
+
+        resetInventoryFilters.addEventListener(
+            "click",
+            function () {
+
+                inventorySearch.value = "";
+
+                inventoryMachineFilter.value = "";
+
+                inventoryStatusFilter.value = "";
+
+                filterInventory();
+
+            }
+        );
+
+        filterInventory();
+
+    }
+
+
+    // Inventory modal
+
+    const inventoryModal =
+        document.getElementById("inventoryModal");
+
+    const inventoryForm =
+        document.getElementById("inventoryForm");
+
+    const inventoryQuantity =
+        document.getElementById("inventoryQuantity");
+
+    const inventoryCapacity =
+        document.getElementById("inventoryCapacity");
+
+    const inventoryProductName =
+        document.getElementById("inventoryProductName");
+
+    const inventoryMachineName =
+        document.getElementById("inventoryMachineName");
+
+    const closeInventoryModal =
+        document.getElementById("closeInventoryModal");
+
+    const cancelInventoryModal =
+        document.getElementById("cancelInventoryModal");
+
+    const refillInventoryButton =
+        document.getElementById("refillInventoryButton");
+
+
+    function openInventoryModal(button) {
+
+        inventoryForm.reset();
+
+        inventoryForm.action =
+            button.dataset.url;
+
+        inventoryProductName.textContent =
+            button.dataset.name;
+
+        inventoryMachineName.textContent =
+            button.dataset.code;
+
+        inventoryQuantity.value =
+            button.dataset.quantity;
+
+        inventoryQuantity.max =
+            button.dataset.capacity;
+
+        inventoryCapacity.textContent =
+            button.dataset.capacity;
+
+        inventoryModal.showModal();
+
+        inventoryQuantity.focus();
+
+    }
+
+
+    function hideInventoryModal() {
+
+        if (inventoryModal.open) {
+
+            inventoryModal.close();
+
+        }
+
+    }
+
+
+    if (inventoryModal && inventoryForm) {
+
+        document.querySelectorAll(".edit-inventory")
+            .forEach(function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function () {
+
+                        openInventoryModal(this);
+
+                    }
+                );
+
+            });
+
+        closeInventoryModal.addEventListener(
+            "click",
+            hideInventoryModal
+        );
+
+        cancelInventoryModal.addEventListener(
+            "click",
+            hideInventoryModal
+        );
+
+        refillInventoryButton.addEventListener(
+            "click",
+            function () {
+
+                inventoryQuantity.value =
+                    inventoryQuantity.max;
+
+            }
+        );
+
+    }
+
+
     // Notifications
 
     document.querySelectorAll(".notification-close")
@@ -553,6 +785,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     console.log("VBox Management System initialized");
 
-    console.log("Version: 0.6");
+    console.log("Version: 0.7");
 
 });

@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 
@@ -38,7 +37,6 @@ def close_db(error=None):
     db = g.pop("db", None)
 
     if db is not None:
-
         db.close()
 
 
@@ -476,15 +474,160 @@ def delete_machine(machine_id):
         )
 
 
+# Get product inventory
+
+def get_inventory():
+
+    db = get_db()
+
+    return db.execute(
+        """
+        SELECT
+
+            i.machine_id,
+
+            i.product_id,
+
+            m.machine_code,
+
+            m.location,
+
+            p.name AS product_name,
+
+            i.quantity,
+
+            i.capacity,
+
+            CASE
+
+                WHEN i.quantity = 0
+                    THEN 'Out of stock'
+
+                WHEN ROUND(
+                             i.quantity * 100.0 /
+                             NULLIF(i.capacity, 0)
+                     ) <= 30
+                    THEN 'Low stock'
+
+                ELSE 'In stock'
+
+                END AS status,
+
+            COALESCE(
+                    CAST(
+                            ROUND(
+                                    i.quantity * 100.0 /
+                                    NULLIF(i.capacity, 0)
+                            ) AS INTEGER
+                    ),
+                    0
+            ) AS stock_level
+
+        FROM inventory AS i
+
+                 JOIN machines AS m
+                      ON i.machine_id = m.id
+
+                 JOIN products AS p
+                      ON i.product_id = p.id
+
+        ORDER BY m.machine_code, p.name
+        """
+    ).fetchall()
+
+
+# Inventory statistics
+
+def get_inventory_stats():
+
+    items = get_inventory()
+
+    return {
+
+        "total_capacity": sum(
+            item["capacity"]
+            for item in items
+        ),
+
+        "total_quantity": sum(
+            item["quantity"]
+            for item in items
+        ),
+
+        "low_stock": sum(
+            1 for item in items
+            if item["status"] == "Low stock"
+        ),
+
+        "out_of_stock": sum(
+            1 for item in items
+            if item["status"] == "Out of stock"
+        )
+
+    }
+
+
+# Update inventory quantity
+
+def update_inventory(
+        machine_id,
+        product_id,
+        quantity
+):
+
+    db = get_db()
+
+    with db:
+
+        item = db.execute(
+            """
+            SELECT quantity, capacity
+
+            FROM inventory
+
+            WHERE machine_id = ?
+
+              AND product_id = ?
+            """,
+            (
+                machine_id,
+                product_id
+            )
+        ).fetchone()
+
+        if item is None:
+
+            raise ValueError(
+                "Inventory item not found."
+            )
+
+        if quantity < 0 or quantity > item["capacity"]:
+
+            raise ValueError(
+                "Quantity must be between zero and capacity."
+            )
+
+        db.execute(
+            """
+            UPDATE inventory
+
+            SET quantity = ?
+
+            WHERE machine_id = ?
+
+              AND product_id = ?
+            """,
+            (
+                quantity,
+                machine_id,
+                product_id
+            )
+        )
+
+
 # Initialize Flask database integration
 
 def init_app(app):
-
-    app.teardown_appcontext(close_db)
-
-    with app.app_context():
-
-        init_db()
 
     app.teardown_appcontext(close_db)
 
