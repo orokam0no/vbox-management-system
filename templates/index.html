@@ -1,208 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-          content="VBox Smart Vending Management System">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VBox Smart Vending Management System">
     <title>VBox Management System</title>
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
 
 {% macro stat_card(icon, color, label, value, description) %}
-
 <article class="stat-card">
-
     <div class="stat-icon {{ color }}">
         <i class="bi {{ icon }}"></i>
     </div>
-
     <p>{{ label }}</p>
-
     <h3>{{ value }}</h3>
-
     <span>{{ description }}</span>
-
 </article>
-
 {% endmacro %}
 
-
 {% macro stock_bar(level) %}
-
 <div class="stock-cell">
-
     <div class="stock-track">
-
         <div class="stock-fill
-            {% if level <= 30 %}
-                stock-low
-            {% elif level <= 50 %}
-                stock-medium
+            {% if level <= 30 %}stock-low
+            {% elif level <= 50 %}stock-medium
             {% endif %}"
              data-stock="{{ level }}">
         </div>
-
     </div>
-
     <span>{{ level }}%</span>
-
 </div>
-
 {% endmacro %}
 
-
 {% macro machine_cell(machine) %}
-
 <div class="machine-cell">
-
     <div class="machine-icon">
         <i class="bi bi-hdd-stack"></i>
     </div>
-
     <div>
-
         <strong>{{ machine.machine_code }}</strong>
-
         <span>{{ machine.name }}</span>
-
     </div>
-
 </div>
-
 {% endmacro %}
-
 
 {% macro machine_status(machine) %}
-
 <span class="status-badge {{ machine.status | lower }}">
-
     <span class="status-dot"></span>
-
     {{ machine.status }}
-
 </span>
-
 {% endmacro %}
-
 
 <div class="layout">
 
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
-
             <h1>VBox<span>.</span></h1>
-
             <p>MANAGEMENT SYSTEM</p>
-
         </div>
 
-        <div class="navigation-label">
-            WORKSPACE
-        </div>
+        <div class="navigation-label">WORKSPACE</div>
 
         <nav class="navigation">
 
-            <button class="nav-link active"
-                    data-page="dashboard">
-
+            <button class="nav-link active" data-page="dashboard">
                 <i class="bi bi-grid"></i>
                 <span>Dashboard</span>
-
             </button>
 
-            <button class="nav-link"
-                    data-page="machines">
-
+            <button class="nav-link" data-page="machines">
                 <i class="bi bi-hdd-stack"></i>
                 <span>Vending Machines</span>
-
             </button>
 
-            <button class="nav-link"
-                    data-page="inventory">
-
+            <button class="nav-link" data-page="inventory">
                 <i class="bi bi-box-seam"></i>
                 <span>Inventory</span>
-
             </button>
 
-            <button class="nav-link"
-                    data-page="analytics">
-
+            <button class="nav-link" data-page="analytics">
                 <i class="bi bi-bar-chart"></i>
                 <span>Analytics</span>
-
             </button>
 
-            <button class="nav-link"
-                    data-page="maintenance">
-
+            <button class="nav-link" data-page="maintenance">
                 <i class="bi bi-tools"></i>
                 <span>Maintenance</span>
-
             </button>
 
-            <div class="navigation-label">
-                ACCOUNT
-            </div>
+            <div class="navigation-label">ACCOUNT</div>
 
-            <button class="nav-link"
-                    data-page="settings">
-
+            <button class="nav-link" data-page="settings">
                 <i class="bi bi-gear"></i>
                 <span>Settings</span>
-
             </button>
 
         </nav>
 
-        <form action="{{ url_for('logout') }}"
-              method="POST"
-              class="logout-form">
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token() }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <button type="submit"
-                    class="nav-link logout-button">
-
+            <button type="submit" class="nav-link logout-button">
                 <i class="bi bi-box-arrow-right"></i>
                 <span>Logout</span>
-
             </button>
 
         </form>
 
         <div class="sidebar-footer">
-
             <span class="workspace-dot"></span>
-
             Demo Workspace
-
         </div>
 
     </aside>
 
-
     <div class="overlay" id="overlay"></div>
-
 
     <main class="main-content">
 
@@ -221,13 +138,8 @@
                 </button>
 
                 <div class="breadcrumb">
-
                     Workspace /
-
-                    <span id="breadcrumbPage">
-                        Dashboard
-                    </span>
-
+                    <span id="breadcrumbPage">Dashboard</span>
                 </div>
 
             </div>
@@ -235,34 +147,26 @@
             <div class="profile">
 
                 <div class="avatar">
-
                     <i class="bi bi-person"></i>
-
                 </div>
 
                 <div class="profile-info">
-
                     <strong>{{ user.name }}</strong>
-
                     <span>{{ user.role }}</span>
-
                 </div>
 
             </div>
 
         </header>
 
-
         <div class="content">
 
             <!-- Notifications -->
 
             {% with messages = get_flashed_messages(with_categories=true) %}
-
             {% for category, message in messages %}
 
-            <div class="notification notification-{{ category }}"
-                 role="status">
+            <div class="notification notification-{{ category }}" role="status">
 
                 <i class="bi bi-info-circle"></i>
 
@@ -279,33 +183,22 @@
             </div>
 
             {% endfor %}
-
             {% endwith %}
-
 
             <!-- Dashboard -->
 
-            <section class="page active"
-                     id="dashboard">
+            <section class="page active" id="dashboard">
 
                 <div class="page-heading">
 
                     <div>
-
                         <h2>Dashboard</h2>
-
-                        <p>
-                            Overview of your vending machine network.
-                        </p>
-
+                        <p>Overview of your vending machine network.</p>
                     </div>
 
                     <div class="date-label">
-
                         <i class="bi bi-calendar3"></i>
-
                         <span id="currentDate"></span>
-
                     </div>
 
                 </div>
@@ -315,8 +208,7 @@
                     <i class="bi bi-info-circle"></i>
 
                     <span>
-                        Demo workspace — all displayed
-                        operational data is simulated.
+                        Demo workspace — all displayed operational data is simulated.
                     </span>
 
                 </div>
@@ -357,26 +249,18 @@
 
                 </div>
 
-
                 <section class="panel">
 
                     <div class="panel-header">
 
                         <div>
-
                             <h3>Vending Machines</h3>
-
                             <p>Monitor your registered devices.</p>
-
                         </div>
 
-                        <button class="secondary-button"
-                                data-target="machines">
-
+                        <button class="secondary-button" data-target="machines">
                             View all
-
                             <i class="bi bi-arrow-right"></i>
-
                         </button>
 
                     </div>
@@ -386,16 +270,12 @@
                         <table>
 
                             <thead>
-
                             <tr>
-
                                 <th>Machine ID</th>
                                 <th>Location</th>
                                 <th>Status</th>
                                 <th>Stock Level</th>
-
                             </tr>
-
                             </thead>
 
                             <tbody>
@@ -403,35 +283,24 @@
                             {% for machine in machines %}
 
                             <tr>
-
                                 <td>{{ machine_cell(machine) }}</td>
-
                                 <td>{{ machine.location }}</td>
-
                                 <td>{{ machine_status(machine) }}</td>
-
                                 <td>{{ stock_bar(machine.stock_level) }}</td>
-
                             </tr>
 
                             {% else %}
 
                             <tr>
-
                                 <td colspan="4">
 
                                     <div class="empty-state">
-
                                         <i class="bi bi-hdd-stack"></i>
-
                                         <h4>No machines available</h4>
-
                                         <p>No machines have been registered.</p>
-
                                     </div>
 
                                 </td>
-
                             </tr>
 
                             {% endfor %}
@@ -444,19 +313,13 @@
 
                 </section>
 
-
                 <section class="panel">
 
                     <div class="panel-header">
-
                         <div>
-
                             <h3>Recent Activity</h3>
-
                             <p>Latest system updates</p>
-
                         </div>
-
                     </div>
 
                     {% for activity in activities %}
@@ -466,33 +329,24 @@
                         {% if activity.activity_type == "sale" %}
 
                         <div class="stat-icon green">
-
                             <i class="bi bi-cart-check"></i>
-
                         </div>
 
                         {% else %}
 
                         <div class="stat-icon orange">
-
                             <i class="bi bi-tools"></i>
-
                         </div>
 
                         {% endif %}
 
                         <div class="activity-details">
-
                             <strong>{{ activity.title }}</strong>
-
                             <p>{{ activity.description }}</p>
-
                         </div>
 
                         <span class="activity-date">
-
                             {{ activity.activity_date }} UTC
-
                         </span>
 
                     </div>
@@ -500,13 +354,9 @@
                     {% else %}
 
                     <div class="empty-state">
-
                         <i class="bi bi-clock-history"></i>
-
                         <h4>No recent activity</h4>
-
                         <p>System updates will appear here.</p>
-
                     </div>
 
                     {% endfor %}
@@ -515,7 +365,6 @@
 
             </section>
 
-
             <!-- Vending Machines -->
 
             <section class="page" id="machines">
@@ -523,23 +372,15 @@
                 <div class="page-heading">
 
                     <div>
-
                         <h2>Vending Machines</h2>
-
                         <p>Manage your vending machine network.</p>
-
                     </div>
 
                     {% if user.role == "Administrator" %}
 
-                    <button class="primary-button"
-                            id="addMachineButton"
-                            type="button">
-
+                    <button class="primary-button" id="addMachineButton" type="button">
                         <i class="bi bi-plus-lg"></i>
-
                         Add Machine
-
                     </button>
 
                     {% endif %}
@@ -585,15 +426,10 @@
                 <section class="panel">
 
                     <div class="panel-header">
-
                         <div>
-
                             <h3>All Machines</h3>
-
                             <p>View and manage registered devices.</p>
-
                         </div>
-
                     </div>
 
                     <div class="machine-toolbar">
@@ -625,7 +461,6 @@
                                 id="resetMachineFilters">
 
                             <i class="bi bi-arrow-counterclockwise"></i>
-
                             Reset
 
                         </button>
@@ -633,17 +468,9 @@
                     </div>
 
                     <div class="machine-results">
-
                         Showing
-
-                        <strong id="machineResultCount">
-
-                            {{ all_machines | length }}
-
-                        </strong>
-
+                        <strong id="machineResultCount">{{ all_machines | length }}</strong>
                         machines
-
                     </div>
 
                     <div class="table-wrapper">
@@ -651,17 +478,13 @@
                         <table class="machine-table">
 
                             <thead>
-
                             <tr>
-
                                 <th>Machine ID</th>
                                 <th>Location</th>
                                 <th>Status</th>
                                 <th>Stock Level</th>
                                 <th>Actions</th>
-
                             </tr>
-
                             </thead>
 
                             <tbody id="machineTableBody">
@@ -675,11 +498,8 @@
                                 data-status="{{ machine.status }}">
 
                                 <td>{{ machine_cell(machine) }}</td>
-
                                 <td>{{ machine.location }}</td>
-
                                 <td>{{ machine_status(machine) }}</td>
-
                                 <td>{{ stock_bar(machine.stock_level) }}</td>
 
                                 <td>
@@ -736,19 +556,14 @@
 
                             {% endfor %}
 
-                            <tr id="machineEmptyRow"
-                                {% if all_machines %}hidden{% endif %}>
+                            <tr id="machineEmptyRow" {% if all_machines %}hidden{% endif %}>
 
                                 <td colspan="5">
 
                                     <div class="empty-state">
-
                                         <i class="bi bi-search"></i>
-
                                         <h4>No machines found</h4>
-
                                         <p>Try changing your search or status filter.</p>
-
                                     </div>
 
                                 </td>
@@ -762,7 +577,6 @@
                     </div>
 
                 </section>
-
 
                 {% if user.role == "Administrator" %}
 
@@ -847,9 +661,7 @@
 
                                 <label for="machineStatus">Status</label>
 
-                                <select id="machineStatus"
-                                        name="status"
-                                        required>
+                                <select id="machineStatus" name="status" required>
 
                                     <option value="Online">Online</option>
                                     <option value="Offline">Offline</option>
@@ -876,7 +688,6 @@
                                     id="saveMachineButton">
 
                                 <i class="bi bi-check-lg"></i>
-
                                 Save Machine
 
                             </button>
@@ -891,21 +702,15 @@
 
             </section>
 
-
             <!-- Inventory -->
 
             <section class="page" id="inventory">
 
                 <div class="page-heading">
-
                     <div>
-
                         <h2>Inventory</h2>
-
                         <p>Monitor products and manage stock levels.</p>
-
                     </div>
-
                 </div>
 
                 <div class="stats-grid">
@@ -947,15 +752,10 @@
                 <section class="panel">
 
                     <div class="panel-header">
-
                         <div>
-
                             <h3>Product Inventory</h3>
-
                             <p>Manage stock across vending machines.</p>
-
                         </div>
-
                     </div>
 
                     <div class="machine-toolbar">
@@ -980,9 +780,7 @@
                             {% for machine in all_machines %}
 
                             <option value="{{ machine.id }}">
-
                                 {{ machine.machine_code }}
-
                             </option>
 
                             {% endfor %}
@@ -1005,7 +803,6 @@
                                 id="resetInventoryFilters">
 
                             <i class="bi bi-arrow-counterclockwise"></i>
-
                             Reset
 
                         </button>
@@ -1017,9 +814,7 @@
                         Showing
 
                         <strong id="inventoryResultCount">
-
                             {{ inventory | length }}
-
                         </strong>
 
                         inventory records
@@ -1031,18 +826,14 @@
                         <table class="inventory-table">
 
                             <thead>
-
                             <tr>
-
                                 <th>Product</th>
                                 <th>Machine</th>
                                 <th>Quantity</th>
                                 <th>Stock Level</th>
                                 <th>Status</th>
                                 <th>Actions</th>
-
                             </tr>
-
                             </thead>
 
                             <tbody>
@@ -1060,9 +851,7 @@
                                     <div class="machine-cell">
 
                                         <div class="machine-icon">
-
                                             <i class="bi bi-box-seam"></i>
-
                                         </div>
 
                                         <strong>{{ item.product_name }}</strong>
@@ -1074,45 +863,34 @@
                                 <td>
 
                                     <div class="inventory-machine">
-
                                         <strong>{{ item.machine_code }}</strong>
-
                                         <span>{{ item.location }}</span>
-
                                     </div>
 
                                 </td>
 
                                 <td>
-
                                     <strong>{{ item.quantity }}</strong>
-
                                     / {{ item.capacity }}
-
                                 </td>
+
+                                <td>{{ stock_bar(item.stock_level) }}</td>
 
                                 <td>
 
-                                    {{ stock_bar(item.stock_level) }}
+                                        <span class="status-badge
+                                            {% if item.status == 'Out of stock' %}
+                                                offline
+                                            {% elif item.status == 'Low stock' %}
+                                                maintenance
+                                            {% else %}
+                                                online
+                                            {% endif %}">
 
-                                </td>
+                                            <span class="status-dot"></span>
+                                            {{ item.status }}
 
-                                <td>
-
-                                    <span class="status-badge
-                                        {% if item.status == 'Out of stock' %}
-                                            offline
-                                        {% elif item.status == 'Low stock' %}
-                                            maintenance
-                                        {% else %}
-                                            online
-                                        {% endif %}">
-
-                                        <span class="status-dot"></span>
-
-                                        {{ item.status }}
-
-                                    </span>
+                                        </span>
 
                                 </td>
 
@@ -1123,7 +901,7 @@
                                     <button type="button"
                                             class="action-button edit-inventory"
                                             title="Update stock"
-                                            aria-label="Update {{ item.product_name }} stock"
+                                            aria-label="Update {{ item.product_name }}"
                                             data-name="{{ item.product_name }}"
                                             data-code="{{ item.machine_code }}"
                                             data-quantity="{{ item.quantity }}"
@@ -1146,19 +924,14 @@
 
                             {% endfor %}
 
-                            <tr id="inventoryEmptyRow"
-                                {% if inventory %}hidden{% endif %}>
+                            <tr id="inventoryEmptyRow" {% if inventory %}hidden{% endif %}>
 
                                 <td colspan="6">
 
                                     <div class="empty-state">
-
-                                        <i class="bi bi-box-seam"></i>
-
-                                        <h4>No products found</h4>
-
+                                        <i class="bi bi-search"></i>
+                                        <h4>No inventory records found</h4>
                                         <p>Try changing your search or filters.</p>
-
                                     </div>
 
                                 </td>
@@ -1173,7 +946,6 @@
 
                 </section>
 
-
                 {% if user.role == "Administrator" %}
 
                 <dialog class="machine-dialog"
@@ -1183,11 +955,8 @@
                     <div class="modal-header">
 
                         <div>
-
-                            <h3 id="inventoryModalTitle">Update Stock</h3>
-
-                            <p>Update product quantity.</p>
-
+                            <h3 id="inventoryModalTitle">Update Inventory</h3>
+                            <p>Manage available product quantity.</p>
                         </div>
 
                         <button type="button"
@@ -1201,8 +970,7 @@
 
                     </div>
 
-                    <form id="inventoryForm"
-                          method="POST">
+                    <form id="inventoryForm" method="POST">
 
                         <input type="hidden"
                                name="csrf_token"
@@ -1210,25 +978,22 @@
 
                         <div class="modal-body">
 
-                            <div class="inventory-summary">
+                            <div class="inventory-modal-product">
 
-                                <i class="bi bi-box-seam"></i>
+                                <div class="machine-icon">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
 
                                 <div>
-
                                     <strong id="inventoryProductName"></strong>
-
                                     <p id="inventoryMachineName"></p>
-
                                 </div>
 
                             </div>
 
                             <div class="form-group">
 
-                                <label for="inventoryQuantity">
-                                    Product Quantity
-                                </label>
+                                <label for="inventoryQuantity">Product Quantity</label>
 
                                 <input type="number"
                                        id="inventoryQuantity"
@@ -1238,13 +1003,9 @@
                                        required>
 
                                 <p class="inventory-help">
-
                                     Maximum capacity:
-
                                     <strong id="inventoryCapacity"></strong>
-
                                     units
-
                                 </p>
 
                             </div>
@@ -1254,7 +1015,6 @@
                                     id="refillInventoryButton">
 
                                 <i class="bi bi-arrow-up-circle"></i>
-
                                 Refill to maximum
 
                             </button>
@@ -1271,11 +1031,9 @@
 
                             </button>
 
-                            <button type="submit"
-                                    class="primary-button">
+                            <button type="submit" class="primary-button">
 
                                 <i class="bi bi-check-lg"></i>
-
                                 Save Stock
 
                             </button>
@@ -1290,7 +1048,6 @@
 
             </section>
 
-
             <!-- Analytics -->
 
             <section class="page" id="analytics">
@@ -1298,71 +1055,427 @@
                 <div class="page-heading">
 
                     <div>
-
                         <h2>Analytics</h2>
-
                         <p>Monitor sales and revenue performance.</p>
+                    </div>
+
+                    <form method="GET"
+                          action="{{ url_for('home') }}"
+                          class="analytics-filter">
+
+                        <input type="hidden" name="page" value="analytics">
+
+                        <select name="period"
+                                id="analyticsPeriod"
+                                class="filter-select"
+                                aria-label="Analytics period">
+
+                            {% for value, label in [
+                            ('7', 'Last 7 days'),
+                            ('30', 'Last 30 days'),
+                            ('90', 'Last 90 days'),
+                            ('all', 'All time')
+                            ] %}
+
+                            <option value="{{ value }}"
+                                    {% if analytics.period == value %}selected{% endif %}>
+
+                                {{ label }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit" class="secondary-button">
+                            <i class="bi bi-funnel"></i>
+                            Apply
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="dashboard-notice">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                        Analytics use simulated sales records stored in SQLite.
+                        Dates are displayed in UTC.
+                    </span>
+
+                </div>
+
+                <div class="stats-grid">
+
+                    {{ stat_card(
+                    'bi-wallet2',
+                    'green',
+                    'Total Revenue',
+                    analytics.stats.total_revenue | currency,
+                    'Revenue for selected period'
+                    ) }}
+
+                    {{ stat_card(
+                    'bi-cart-check',
+                    'blue',
+                    'Total Sales',
+                    analytics.stats.total_sales,
+                    'Recorded transactions'
+                    ) }}
+
+                    {{ stat_card(
+                    'bi-box-seam',
+                    'purple',
+                    'Products Sold',
+                    analytics.stats.products_sold,
+                    'Total units sold'
+                    ) }}
+
+                    {{ stat_card(
+                    'bi-graph-up-arrow',
+                    'orange',
+                    'Average Transaction',
+                    analytics.stats.average_transaction | currency,
+                    'Average revenue per sale'
+                    ) }}
+
+                </div>
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Revenue Overview</h3>
+                            <p>Daily revenue on days with recorded sales</p>
+                        </div>
+
+                        <div class="analytics-chart-icon">
+                            <i class="bi bi-bar-chart-line"></i>
+                        </div>
 
                     </div>
 
-                </div>
+                    {% if analytics.daily_revenue %}
 
-                <div class="panel empty-state">
+                    <div class="revenue-chart-wrapper">
 
-                    <i class="bi bi-bar-chart"></i>
+                        <div class="revenue-chart">
 
-                    <h4>Sales Analytics</h4>
+                            {% for day in analytics.daily_revenue %}
 
-                    <p>Sales reports will be available soon.</p>
+                            <div class="chart-column">
 
-                </div>
+                                <span class="chart-value">
+                                    {{ day.revenue | currency }}
+                                </span>
+
+                                <div class="chart-bar-area">
+
+                                    <div class="revenue-bar"
+                                         data-chart-height="{{ day.revenue * 100 / analytics.max_revenue }}"
+                                         title="{{ day.sale_date }}: {{ day.revenue | currency }}">
+                                    </div>
+
+                                </div>
+
+                                <span class="chart-label">
+                                    {{ day.sale_date }}
+                                </span>
+
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="empty-state">
+                        <i class="bi bi-bar-chart"></i>
+                        <h4>No sales data</h4>
+                        <p>No transactions for this period.</p>
+                    </div>
+
+                    {% endif %}
+
+                </section>
+
+                <section class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Top Selling Products</h3>
+                            <p>Most popular products by quantity sold</p>
+                        </div>
+
+                        <div class="analytics-chart-icon">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+
+                    </div>
+
+                    {% for product in analytics.top_products %}
+
+                    <div class="product-ranking">
+
+                        <div class="ranking-number">
+                            {{ loop.index }}
+                        </div>
+
+                        <div class="ranking-product">
+
+                            <div class="ranking-heading">
+
+                                <strong>{{ product.product_name }}</strong>
+
+                                <span>{{ product.quantity }} units</span>
+
+                            </div>
+
+                            <div class="ranking-track">
+
+                                <div class="ranking-fill"
+                                     data-ranking-width="{{ product.quantity * 100 / analytics.max_quantity }}">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <strong class="ranking-revenue">
+                            {{ product.revenue | currency }}
+                        </strong>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="empty-state">
+                        <i class="bi bi-box-seam"></i>
+                        <h4>No products sold</h4>
+                        <p>No product sales for this period.</p>
+                    </div>
+
+                    {% endfor %}
+
+                </section>
+
+                <section class="panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Revenue by Machine</h3>
+                            <p>Compare vending machine performance.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                            <tr>
+                                <th>Machine ID</th>
+                                <th>Location</th>
+                                <th>Total Sales</th>
+                                <th>Revenue</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            {% for machine in analytics.machine_revenue %}
+
+                            <tr>
+
+                                <td>{{ machine_cell(machine) }}</td>
+
+                                <td>{{ machine.location }}</td>
+
+                                <td>{{ machine.total_sales }}</td>
+
+                                <td class="revenue-amount">
+                                    {{ machine.revenue | currency }}
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    <div class="empty-state">
+                                        <i class="bi bi-hdd-stack"></i>
+                                        <h4>No machine sales</h4>
+                                        <p>No revenue for this period.</p>
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <section class="panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Sales History</h3>
+                            <p>Latest 100 transactions for selected period</p>
+                        </div>
+                    </div>
+
+                    <div class="machine-toolbar">
+
+                        <div class="machine-search">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="search"
+                                   id="salesSearch"
+                                   aria-label="Search sales"
+                                   placeholder="Search transactions...">
+
+                        </div>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="resetSalesSearch">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+
+                        </button>
+
+                    </div>
+
+                    <div class="machine-results">
+
+                        Showing
+
+                        <strong id="salesResultCount">
+                            {{ analytics.sales_history | length }}
+                        </strong>
+
+                        transactions
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Product</th>
+                                <th>Machine</th>
+                                <th>Quantity</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            {% for sale in analytics.sales_history %}
+
+                            <tr class="sales-row">
+
+                                <td>#{{ sale.id }}</td>
+
+                                <td>
+                                    <strong>{{ sale.product_name }}</strong>
+                                </td>
+
+                                <td>{{ sale.machine_code }}</td>
+
+                                <td>{{ sale.quantity }}</td>
+
+                                <td class="revenue-amount">
+                                    {{ sale.total_amount | currency }}
+                                </td>
+
+                                <td>{{ sale.sold_at }} UTC</td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                            <tr id="salesEmptyRow"
+                                {% if analytics.sales_history %}hidden{% endif %}>
+
+                                <td colspan="6">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-receipt"></i>
+
+                                        <h4>No transactions found</h4>
+
+                                        <p>Try changing the search or selected period.</p>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
 
             </section>
-
 
             <!-- Maintenance -->
 
             <section class="page" id="maintenance">
 
                 <div class="page-heading">
-
                     <div>
-
                         <h2>Maintenance</h2>
-
                         <p>Manage technical service requests.</p>
-
                     </div>
-
                 </div>
 
                 <div class="panel empty-state">
-
                     <i class="bi bi-tools"></i>
-
                     <h4>Technical Maintenance</h4>
-
                     <p>The maintenance module is under development.</p>
-
                 </div>
 
             </section>
-
 
             <!-- Settings -->
 
             <section class="page" id="settings">
 
                 <div class="page-heading">
-
                     <div>
-
                         <h2>Settings</h2>
-
                         <p>Manage your workspace preferences.</p>
-
                     </div>
-
                 </div>
 
                 <div class="panel">
@@ -1370,35 +1483,23 @@
                     <h3>Account Information</h3>
 
                     <div class="settings-row">
-
                         <span>Name</span>
-
                         <strong>{{ user.name }}</strong>
-
                     </div>
 
                     <div class="settings-row">
-
                         <span>Email</span>
-
                         <strong>{{ user.email }}</strong>
-
                     </div>
 
                     <div class="settings-row">
-
                         <span>Role</span>
-
                         <strong>{{ user.role }}</strong>
-
                     </div>
 
                     <div class="settings-row">
-
                         <span>Workspace</span>
-
                         <strong>VBox</strong>
-
                     </div>
 
                     <div class="settings-row">
@@ -1406,39 +1507,26 @@
                         <span>Database</span>
 
                         <strong class="database-connected">
-
                             <i class="bi bi-check-circle"></i>
-
                             Connected
-
                         </strong>
 
                     </div>
 
                     <div class="settings-row">
-
                         <span>Version</span>
-
-                        <strong>0.7</strong>
-
+                        <strong>0.8</strong>
                     </div>
 
                 </div>
 
             </section>
 
-
-            <!-- Footer -->
-
             <footer class="footer">
 
-                <span>
+                <span>&copy; 2026 VBox Management System</span>
 
-                    &copy; 2026 VBox Management System
-
-                </span>
-
-                <span>Version 0.7</span>
+                <span>Version 0.8</span>
 
             </footer>
 
@@ -1448,9 +1536,7 @@
 
 </div>
 
-<script src="{{ url_for('static', filename='js/main.js') }}">
-</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
 
 </body>
-
 </html>

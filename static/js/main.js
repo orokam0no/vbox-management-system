@@ -1,70 +1,42 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const navLinks = document.querySelectorAll(
-        ".nav-link[data-page]"
-    );
-
+    const navLinks = document.querySelectorAll(".nav-link[data-page]");
     const pages = document.querySelectorAll(".page");
 
-    const breadcrumbPage =
-        document.getElementById("breadcrumbPage");
-
-    const currentDate =
-        document.getElementById("currentDate");
-
-    const sidebar =
-        document.getElementById("sidebar");
-
-    const menuToggle =
-        document.getElementById("menuToggle");
-
-    const overlay =
-        document.getElementById("overlay");
+    const breadcrumbPage = document.getElementById("breadcrumbPage");
+    const currentDate = document.getElementById("currentDate");
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const overlay = document.getElementById("overlay");
 
 
     // Page navigation
 
     const pageTitles = {
-
         dashboard: "Dashboard",
-
         machines: "Vending Machines",
-
         inventory: "Inventory",
-
         analytics: "Analytics",
-
         maintenance: "Maintenance",
-
         settings: "Settings"
-
     };
 
 
     function showPage(pageId, updateUrl = true) {
 
-        const selectedPage =
-            document.getElementById(pageId);
+        const selectedPage = document.getElementById(pageId);
 
-        if (
-            !selectedPage ||
-            !Object.hasOwn(pageTitles, pageId)
-        ) {
+        if (!selectedPage || !Object.hasOwn(pageTitles, pageId)) {
             return;
         }
 
         pages.forEach(function (page) {
-
             page.classList.remove("active");
-
         });
 
         navLinks.forEach(function (link) {
-
             link.classList.remove("active");
-
             link.removeAttribute("aria-current");
-
         });
 
         selectedPage.classList.add("active");
@@ -74,41 +46,25 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (selectedLink) {
-
             selectedLink.classList.add("active");
-
-            selectedLink.setAttribute(
-                "aria-current",
-                "page"
-            );
-
+            selectedLink.setAttribute("aria-current", "page");
         }
 
-        breadcrumbPage.textContent =
-            pageTitles[pageId];
+        breadcrumbPage.textContent = pageTitles[pageId];
 
-        document.title =
-            pageTitles[pageId] + " | VBox Management";
+        document.title = pageTitles[pageId] + " | VBox Management";
 
         if (updateUrl) {
 
             const url = new URL(window.location.href);
 
             if (pageId === "dashboard") {
-
                 url.searchParams.delete("page");
-
             } else {
-
                 url.searchParams.set("page", pageId);
-
             }
 
-            window.history.replaceState(
-                null,
-                "",
-                url
-            );
+            window.history.replaceState(null, "", url);
 
         }
 
@@ -122,9 +78,7 @@ document.addEventListener("DOMContentLoaded", function () {
     navLinks.forEach(function (link) {
 
         link.addEventListener("click", function () {
-
             showPage(this.dataset.page);
-
         });
 
     });
@@ -134,9 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
         .forEach(function (button) {
 
             button.addEventListener("click", function () {
-
                 showPage(this.dataset.target);
-
             });
 
         });
@@ -147,13 +99,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function openMenu() {
 
         sidebar.classList.add("open");
-
         overlay.classList.add("active");
 
-        menuToggle.setAttribute(
-            "aria-expanded",
-            "true"
-        );
+        menuToggle.setAttribute("aria-expanded", "true");
 
     }
 
@@ -161,13 +109,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function closeMenu() {
 
         sidebar.classList.remove("open");
-
         overlay.classList.remove("active");
 
-        menuToggle.setAttribute(
-            "aria-expanded",
-            "false"
-        );
+        menuToggle.setAttribute("aria-expanded", "false");
 
     }
 
@@ -175,13 +119,9 @@ document.addEventListener("DOMContentLoaded", function () {
     menuToggle.addEventListener("click", function () {
 
         if (sidebar.classList.contains("open")) {
-
             closeMenu();
-
         } else {
-
             openMenu();
-
         }
 
     });
@@ -193,9 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("keydown", function (event) {
 
         if (event.key === "Escape") {
-
             closeMenu();
-
         }
 
     });
@@ -204,9 +142,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("resize", function () {
 
         if (window.innerWidth > 800) {
-
             closeMenu();
-
         }
 
     });
@@ -219,13 +155,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const today = new Date();
 
         const options = {
-
             year: "numeric",
-
             month: "short",
-
             day: "numeric"
-
         };
 
         currentDate.textContent =
@@ -252,8 +184,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Machine search and filtering
 
-    const machineSearch =
-        document.getElementById("machineSearch");
+    const machineSearch = document.getElementById("machineSearch");
 
     const machineStatusFilter =
         document.getElementById("machineStatusFilter");
@@ -276,21 +207,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const searchValue =
             machineSearch.value.trim().toLowerCase();
 
-        const selectedStatus =
-            machineStatusFilter.value;
+        const selectedStatus = machineStatusFilter.value;
 
         let visibleCount = 0;
 
         machineRows.forEach(function (row) {
 
             const searchableText = [
-
                 row.dataset.code,
-
                 row.dataset.name,
-
                 row.dataset.location
-
             ].join(" ").toLowerCase();
 
             const matchesSearch =
@@ -306,18 +232,14 @@ document.addEventListener("DOMContentLoaded", function () {
             row.hidden = !visible;
 
             if (visible) {
-
                 visibleCount++;
-
             }
 
         });
 
-        machineResultCount.textContent =
-            visibleCount;
+        machineResultCount.textContent = visibleCount;
 
-        machineEmptyRow.hidden =
-            visibleCount !== 0;
+        machineEmptyRow.hidden = visibleCount !== 0;
 
     }
 
@@ -339,7 +261,6 @@ document.addEventListener("DOMContentLoaded", function () {
             function () {
 
                 machineSearch.value = "";
-
                 machineStatusFilter.value = "";
 
                 filterMachines();
@@ -354,11 +275,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Machine modal
 
-    const machineModal =
-        document.getElementById("machineModal");
-
-    const machineForm =
-        document.getElementById("machineForm");
+    const machineModal = document.getElementById("machineModal");
+    const machineForm = document.getElementById("machineForm");
 
     const addMachineButton =
         document.getElementById("addMachineButton");
@@ -375,28 +293,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const machineModalDescription =
         document.getElementById("machineModalDescription");
 
-    const machineCode =
-        document.getElementById("machineCode");
-
-    const machineName =
-        document.getElementById("machineName");
-
-    const machineLocation =
-        document.getElementById("machineLocation");
-
-    const machineStatus =
-        document.getElementById("machineStatus");
+    const machineCode = document.getElementById("machineCode");
+    const machineName = document.getElementById("machineName");
+    const machineLocation = document.getElementById("machineLocation");
+    const machineStatus = document.getElementById("machineStatus");
 
 
     function openAddModal() {
 
         machineForm.reset();
 
-        machineForm.action =
-            machineForm.dataset.addUrl;
+        machineForm.action = machineForm.dataset.addUrl;
 
-        machineModalTitle.textContent =
-            "Add Machine";
+        machineModalTitle.textContent = "Add Machine";
 
         machineModalDescription.textContent =
             "Register a new vending machine.";
@@ -414,26 +323,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         machineForm.reset();
 
-        machineForm.action =
-            button.dataset.url;
+        machineForm.action = button.dataset.url;
 
-        machineModalTitle.textContent =
-            "Edit Machine";
+        machineModalTitle.textContent = "Edit Machine";
 
         machineModalDescription.textContent =
             "Update vending machine information.";
 
-        machineCode.value =
-            button.dataset.code;
-
-        machineName.value =
-            button.dataset.name;
-
-        machineLocation.value =
-            button.dataset.location;
-
-        machineStatus.value =
-            button.dataset.status;
+        machineCode.value = button.dataset.code;
+        machineName.value = button.dataset.name;
+        machineLocation.value = button.dataset.location;
+        machineStatus.value = button.dataset.status;
 
         machineModal.showModal();
 
@@ -445,9 +345,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function closeModal() {
 
         if (machineModal.open) {
-
             machineModal.close();
-
         }
 
     }
@@ -473,14 +371,9 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".edit-machine")
             .forEach(function (button) {
 
-                button.addEventListener(
-                    "click",
-                    function () {
-
-                        openEditModal(this);
-
-                    }
-                );
+                button.addEventListener("click", function () {
+                    openEditModal(this);
+                });
 
             });
 
@@ -497,17 +390,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 const machineCode = this.dataset.code;
 
                 const confirmed = window.confirm(
-
                     "Delete machine " + machineCode + "?\n\n" +
-
                     "This action cannot be undone."
-
                 );
 
                 if (!confirmed) {
-
                     event.preventDefault();
-
                 }
 
             });
@@ -544,22 +432,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const searchValue =
             inventorySearch.value.trim().toLowerCase();
 
-        const selectedMachine =
-            inventoryMachineFilter.value;
-
-        const selectedStatus =
-            inventoryStatusFilter.value;
+        const selectedMachine = inventoryMachineFilter.value;
+        const selectedStatus = inventoryStatusFilter.value;
 
         let visibleCount = 0;
 
         inventoryRows.forEach(function (row) {
 
             const searchableText = [
-
                 row.dataset.name,
-
                 row.dataset.code
-
             ].join(" ").toLowerCase();
 
             const matchesSearch =
@@ -581,18 +463,14 @@ document.addEventListener("DOMContentLoaded", function () {
             row.hidden = !visible;
 
             if (visible) {
-
                 visibleCount++;
-
             }
 
         });
 
-        inventoryResultCount.textContent =
-            visibleCount;
+        inventoryResultCount.textContent = visibleCount;
 
-        inventoryEmptyRow.hidden =
-            visibleCount !== 0;
+        inventoryEmptyRow.hidden = visibleCount !== 0;
 
     }
 
@@ -623,9 +501,7 @@ document.addEventListener("DOMContentLoaded", function () {
             function () {
 
                 inventorySearch.value = "";
-
                 inventoryMachineFilter.value = "";
-
                 inventoryStatusFilter.value = "";
 
                 filterInventory();
@@ -672,23 +548,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         inventoryForm.reset();
 
-        inventoryForm.action =
-            button.dataset.url;
+        inventoryForm.action = button.dataset.url;
 
-        inventoryProductName.textContent =
-            button.dataset.name;
+        inventoryProductName.textContent = button.dataset.name;
 
-        inventoryMachineName.textContent =
-            button.dataset.code;
+        inventoryMachineName.textContent = button.dataset.code;
 
-        inventoryQuantity.value =
-            button.dataset.quantity;
+        inventoryQuantity.value = button.dataset.quantity;
 
-        inventoryQuantity.max =
-            button.dataset.capacity;
+        inventoryQuantity.max = button.dataset.capacity;
 
-        inventoryCapacity.textContent =
-            button.dataset.capacity;
+        inventoryCapacity.textContent = button.dataset.capacity;
 
         inventoryModal.showModal();
 
@@ -700,9 +570,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function hideInventoryModal() {
 
         if (inventoryModal.open) {
-
             inventoryModal.close();
-
         }
 
     }
@@ -713,14 +581,9 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".edit-inventory")
             .forEach(function (button) {
 
-                button.addEventListener(
-                    "click",
-                    function () {
-
-                        openInventoryModal(this);
-
-                    }
-                );
+                button.addEventListener("click", function () {
+                    openInventoryModal(this);
+                });
 
             });
 
@@ -743,6 +606,112 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
         );
+
+    }
+
+
+    // Revenue chart
+
+    document.querySelectorAll("[data-chart-height]")
+        .forEach(function (bar) {
+
+            const value = Number(bar.dataset.chartHeight);
+
+            const height = Number.isFinite(value)
+                ? Math.max(0, Math.min(100, value))
+                : 0;
+
+            bar.style.height = height + "%";
+
+        });
+
+
+    // Product ranking
+
+    document.querySelectorAll("[data-ranking-width]")
+        .forEach(function (bar) {
+
+            const value = Number(bar.dataset.rankingWidth);
+
+            const width = Number.isFinite(value)
+                ? Math.max(0, Math.min(100, value))
+                : 0;
+
+            bar.style.width = width + "%";
+
+        });
+
+
+    // Sales history search
+
+    const salesSearch =
+        document.getElementById("salesSearch");
+
+    const resetSalesSearch =
+        document.getElementById("resetSalesSearch");
+
+    const salesRows =
+        document.querySelectorAll(".sales-row");
+
+    const salesResultCount =
+        document.getElementById("salesResultCount");
+
+    const salesEmptyRow =
+        document.getElementById("salesEmptyRow");
+
+
+    function filterSales() {
+
+        const searchValue =
+            salesSearch.value.trim().toLowerCase();
+
+        let visibleCount = 0;
+
+        salesRows.forEach(function (row) {
+
+            const text = row.textContent.toLowerCase();
+
+            const visible = text.includes(searchValue);
+
+            row.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        salesResultCount.textContent = visibleCount;
+
+        salesEmptyRow.hidden = visibleCount !== 0;
+
+    }
+
+
+    if (
+        salesSearch &&
+        resetSalesSearch &&
+        salesResultCount &&
+        salesEmptyRow
+    ) {
+
+        salesSearch.addEventListener(
+            "input",
+            filterSales
+        );
+
+        resetSalesSearch.addEventListener(
+            "click",
+            function () {
+
+                salesSearch.value = "";
+
+                filterSales();
+
+            }
+        );
+
+        filterSales();
 
     }
 
@@ -784,7 +753,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     console.log("VBox Management System initialized");
-
-    console.log("Version: 0.7");
+    console.log("Version: 0.8");
 
 });

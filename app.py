@@ -31,7 +31,8 @@ from database import (
     delete_machine,
     get_inventory,
     get_inventory_stats,
-    update_inventory
+    update_inventory,
+    get_sales_analytics
 )
 
 
@@ -46,7 +47,6 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax"
 )
 
-
 init_app(app)
 
 
@@ -54,7 +54,6 @@ init_app(app)
 
 @app.template_filter("currency")
 def currency(value):
-
     if value is None:
         value = 0
 
@@ -64,7 +63,6 @@ def currency(value):
 # CSRF protection
 
 def csrf_token():
-
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(32)
 
@@ -75,7 +73,6 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 
 def validate_csrf():
-
     expected = session.get("csrf_token", "")
     received = request.form.get("csrf_token", "")
 
@@ -92,7 +89,6 @@ def login_required(view):
 
     @wraps(view)
     def wrapped_view(*args, **kwargs):
-
         user_id = session.get("user_id")
 
         if user_id is None:
@@ -116,7 +112,6 @@ def admin_required(view):
     @wraps(view)
     @login_required
     def wrapped_view(*args, **kwargs):
-
         user = find_user_by_id(session["user_id"])
 
         if user is None or user["role"] != "Administrator":
@@ -132,7 +127,6 @@ def admin_required(view):
 @app.route("/")
 @login_required
 def home():
-
     user = find_user_by_id(session["user_id"])
 
     stats = get_dashboard_stats()
@@ -159,6 +153,13 @@ def home():
         )
     }
 
+    period = request.args.get("period", "all")
+
+    if period not in ("7", "30", "90", "all"):
+        period = "all"
+
+    analytics = get_sales_analytics(period)
+
     return render_template(
         "index.html",
         user=user,
@@ -168,14 +169,14 @@ def home():
         all_machines=all_machines,
         machine_stats=machine_stats,
         inventory=get_inventory(),
-        inventory_stats=get_inventory_stats()
+        inventory_stats=get_inventory_stats(),
+        analytics=analytics
     )
 
 
 # Machine form validation
 
 def read_machine_form():
-
     machine_code = request.form.get(
         "machine_code", ""
     ).strip().upper()
@@ -217,11 +218,9 @@ def read_machine_form():
 @app.route("/machines/add", methods=["POST"])
 @admin_required
 def machine_add():
-
     validate_csrf()
 
     try:
-
         machine_data = read_machine_form()
 
         create_machine(*machine_data)
@@ -232,11 +231,9 @@ def machine_add():
         )
 
     except ValueError as error:
-
         flash(str(error), "error")
 
     except sqlite3.IntegrityError:
-
         flash(
             "Machine ID already exists or data is invalid.",
             "error"
@@ -255,7 +252,6 @@ def machine_add():
 )
 @admin_required
 def machine_edit(machine_id):
-
     validate_csrf()
 
     machine = get_machine_by_id(machine_id)
@@ -264,7 +260,6 @@ def machine_edit(machine_id):
         abort(404)
 
     try:
-
         machine_data = read_machine_form()
 
         update_machine(
@@ -278,11 +273,9 @@ def machine_edit(machine_id):
         )
 
     except ValueError as error:
-
         flash(str(error), "error")
 
     except sqlite3.IntegrityError:
-
         flash(
             "Machine ID already exists or data is invalid.",
             "error"
@@ -301,7 +294,6 @@ def machine_edit(machine_id):
 )
 @admin_required
 def machine_delete(machine_id):
-
     validate_csrf()
 
     machine = get_machine_by_id(machine_id)
@@ -310,7 +302,6 @@ def machine_delete(machine_id):
         abort(404)
 
     try:
-
         delete_machine(machine_id)
 
         flash(
@@ -319,7 +310,6 @@ def machine_delete(machine_id):
         )
 
     except sqlite3.IntegrityError:
-
         flash(
             "Cannot delete this machine because it has "
             "related inventory, sales or maintenance records.",
@@ -339,11 +329,9 @@ def machine_delete(machine_id):
 )
 @admin_required
 def inventory_update(machine_id, product_id):
-
     validate_csrf()
 
     try:
-
         quantity = int(
             request.form.get("quantity", "")
         )
@@ -360,11 +348,9 @@ def inventory_update(machine_id, product_id):
         )
 
     except ValueError as error:
-
         flash(str(error), "error")
 
     except sqlite3.IntegrityError:
-
         flash(
             "Unable to update inventory.",
             "error"
@@ -379,11 +365,9 @@ def inventory_update(machine_id, product_id):
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-
     user_id = session.get("user_id")
 
     if user_id is not None:
-
         if find_user_by_id(user_id) is not None:
             return redirect(url_for("home"))
 
@@ -393,7 +377,6 @@ def login():
     email = ""
 
     if request.method == "POST":
-
         validate_csrf()
 
         email = request.form.get(
@@ -410,7 +393,6 @@ def login():
                 user["password_hash"],
                 password
         ):
-
             session.clear()
 
             session["user_id"] = user["id"]
@@ -430,7 +412,6 @@ def login():
 
 @app.route("/logout", methods=["POST"])
 def logout():
-
     validate_csrf()
 
     session.clear()
@@ -441,7 +422,6 @@ def logout():
 # Start server
 
 if __name__ == "__main__":
-
     app.run(
         host="127.0.0.1",
         port=5000
